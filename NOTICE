@@ -1,0 +1,11 @@
+HATM Cooperative Bridge — Operator Bridge reference software
+Copyright 2026 the Cooperative Bridge contributors
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Files copied from the Cooperative Bridge Operator Bridge Specification (its schemas, OpenAPI
+documents, examples and test vectors) are Code Components of that Specification,
+Copyright 2026 High Altitude Platform Station Alliance Inc., used under Section 2(b) of the
+Cooperative Bridge Specification License Notice:
+https://github.com/haps-alliance/operator-bridge-spec
+If this software and the Specification disagree, the Specification prevails.
