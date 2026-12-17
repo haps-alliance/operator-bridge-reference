@@ -1,0 +1,765 @@
+{
+  "covered_requirements": [
+    "hatm.v1.authz.ASSERTION_PROFILE",
+    "hatm.v1.authz.BORDER_RULE",
+    "hatm.v1.authz.CANARY_AFTER_FILTER",
+    "hatm.v1.authz.CODE_ALPHABET",
+    "hatm.v1.authz.DIGEST",
+    "hatm.v1.authz.FILTER",
+    "hatm.v1.authz.FILTER_BINDING",
+    "hatm.v1.authz.MAPPING_FORMAT",
+    "hatm.v1.authz.MAPPING_PIN",
+    "hatm.v1.authz.PEER_RETAIN",
+    "hatm.v1.authz.PRESENT",
+    "hatm.v1.authz.PUBLISH",
+    "hatm.v1.authz.SET_ENCODING",
+    "hatm.v1.authz.SUBJECT_BINDING"
+  ],
+  "jurisdiction_mapping_version": "e88af834c70f9d2f",
+  "params_digest": "31bad0235353d93c",
+  "profile": "authz-v1",
+  "sections": {
+    "assertion": [
+      {
+        "id": "assertion/test-authority-key",
+        "iss": "test-authority",
+        "jwk": {
+          "crv": "P-256",
+          "kty": "EC",
+          "x": "elkxgIYMQDfIPBJ0mEXI7hQk3Sl_rcuJXjWCVdLH0rI",
+          "y": "qMolWA8mJv5XkGL_G5n_kcJKDaBvsytb4gFIySSfVlA"
+        },
+        "kid": "test-root-1",
+        "note": "Published so assertion validation is testable offline. Authorises nothing; must never appear in a real registry.",
+        "private_scalar_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+        "thumbprint": "b4Kc2UsqKPV9A-nYQqJsleJHKGt76kfXYuxImMb4dkQ",
+        "verifies": [
+          "hatm.v1.authz.ASSERTION_PROFILE"
+        ]
+      },
+      {
+        "compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qtcm9vdC0xIiwidHlwIjoiSldUIn0.eyJleHAiOjE3MzYyOTQ3MDAsImlzcyI6InRlc3QtYXV0aG9yaXR5IiwianVyIjpbIkZSIiwiSU5UTCJdLCJuYmYiOjE3MzU2ODk4OTAsInNjb3BlIjoiaGF0bS1wc2ktZXhjaGFuZ2UiLCJzdWIiOiJhbHBoYSJ9.JUmnL2PZ2pSoPKlKvioe_78JYEy46ZKH3nDLswJVDDBbC96P2ZXV-PLKcdXyi-6mi2RVc6JiBCG7vgwxNuht0g",
+        "expected_error": null,
+        "id": "assertion/valid",
+        "now": 1735689900,
+        "presented_by": "alpha",
+        "verifies": [
+          "hatm.v1.authz.ASSERTION_PROFILE",
+          "hatm.v1.authz.PRESENT"
+        ]
+      },
+      {
+        "compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qtcm9vdC0xIiwidHlwIjoiSldUIn0.eyJleHAiOjE3MzUwODUxMDAsImlzcyI6InRlc3QtYXV0aG9yaXR5IiwianVyIjpbIkZSIiwiSU5UTCJdLCJuYmYiOjE3MzQ0ODAzMDAsInNjb3BlIjoiaGF0bS1wc2ktZXhjaGFuZ2UiLCJzdWIiOiJhbHBoYSJ9.b7mDvN_MM8wQMZedNWKwdOOz7q3y69kmnCZn3IiUH6McA4Ni7R4nzxzZdJ0BwmG2EAhaMIAt6H-SQjO2FK8jPA",
+        "expected_error": "AUTHORIZATION_EXPIRED",
+        "id": "assertion/expired",
+        "now": 1735689900,
+        "presented_by": "alpha",
+        "verifies": [
+          "hatm.v1.authz.ASSERTION_PROFILE",
+          "hatm.v1.authz.PRESENT"
+        ]
+      },
+      {
+        "compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qtcm9vdC0xIiwidHlwIjoiSldUIn0.eyJleHAiOjE3MzYyOTQ3MDAsImlzcyI6InRlc3QtYXV0aG9yaXR5IiwianVyIjpbIkZSIiwiSU5UTCJdLCJuYmYiOjE3MzU2OTM1MDAsInNjb3BlIjoiaGF0bS1wc2ktZXhjaGFuZ2UiLCJzdWIiOiJhbHBoYSJ9.OanTKBvA2dGgSeVRlIGerV39bibdB8QrhfwapsP3-_Jr7U_AzVWwNH5R0PT_VfoomtClyETY3aMBbMH4SnZwDQ",
+        "expected_error": "AUTHORIZATION_EXPIRED",
+        "id": "assertion/not-yet-valid-outside-window",
+        "now": 1735689900,
+        "presented_by": "alpha",
+        "verifies": [
+          "hatm.v1.authz.ASSERTION_PROFILE",
+          "hatm.v1.authz.PRESENT"
+        ]
+      },
+      {
+        "compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qtcm9vdC0xIiwidHlwIjoiSldUIn0.eyJleHAiOjE3MzYyOTQ3MDAsImlzcyI6InRlc3QtYXV0aG9yaXR5IiwianVyIjpbIkZSIiwiSU5UTCJdLCJuYmYiOjE3MzU2ODk5MzAsInNjb3BlIjoiaGF0bS1wc2ktZXhjaGFuZ2UiLCJzdWIiOiJhbHBoYSJ9.x3w0aEnPFjA801oGR5knvHqZpslNREaIz5YV9LNMq_IpDpSWtrNfSQXTRfYzoOzMh_MDLW-NXBi7EbAkuSVwww",
+        "expected_error": null,
+        "id": "assertion/not-yet-valid-inside-window",
+        "now": 1735689900,
+        "presented_by": "alpha",
+        "verifies": [
+          "hatm.v1.authz.ASSERTION_PROFILE",
+          "hatm.v1.authz.PRESENT"
+        ]
+      },
+      {
+        "compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qtcm9vdC0xIiwidHlwIjoiSldUIn0.eyJleHAiOjE3MzYyOTQ3MDAsImlzcyI6InRlc3QtYXV0aG9yaXR5IiwianVyIjpbIkZSIiwiSU5UTCJdLCJuYmYiOjE3MzU2ODk4OTAsInNjb3BlIjoiaGF0bS1wc2ktZXhjaGFuZ2UiLCJzdWIiOiJicmF2byJ9.tz1gHmCeJ0wnCqN6XqhnAvL8eKqI_n54KIa0Z0KGoC4VNtMUsAxXCtqwLIC2A7-_6_Co1Z11tkxc4W3PBqZZ3Q",
+        "expected_error": "AUTHORIZATION_INVALID",
+        "id": "assertion/wrong-subject",
+        "now": 1735689900,
+        "presented_by": "alpha",
+        "verifies": [
+          "hatm.v1.authz.ASSERTION_PROFILE",
+          "hatm.v1.authz.PRESENT",
+          "hatm.v1.authz.SUBJECT_BINDING"
+        ]
+      },
+      {
+        "compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qtcm9vdC0xIiwidHlwIjoiSldUIn0.eyJleHAiOjE3MzYyOTQ3MDAsImlzcyI6InRlc3QtYXV0aG9yaXR5IiwianVyIjoiRlIsSU5UTCIsIm5iZiI6MTczNTY4OTg5MCwic2NvcGUiOiJoYXRtLXBzaS1leGNoYW5nZSIsInN1YiI6ImFscGhhIn0.Oc1tAihX7XZMPwAJD09SnH44bZigBYa3aMhr_Onp0x0fXnV04aNFiN31hHVvzBmaT1hgABXqXWa-fuELj44HQQ",
+        "expected_error": "AUTHORIZATION_INVALID",
+        "id": "assertion/jur-as-string",
+        "note": "`jur` rendered as a delimited string rather than a JSON array.",
+        "now": 1735689900,
+        "presented_by": "alpha",
+        "verifies": [
+          "hatm.v1.authz.ASSERTION_PROFILE"
+        ]
+      },
+      {
+        "compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qtcm9vdC0xIiwidHlwIjoiSldUIn0.eyJleHAiOjE3MzYyOTQ3MDAsImlzcyI6InRlc3QtYXV0aG9yaXR5IiwianVyIjpbIkZSIiwiSU5UTCJdLCJuYmYiOjE3MzU2ODk4OTAsInNjb3BlIjoibm90LWhhdG0tcHNpLWV4Y2hhbmdlIiwic3ViIjoiYWxwaGEifQ.-tcyxME648YYymQglHgdkC96PwKjPF5XaJ5uNX9yFU8boa1Oabp_36jW0IUDW0ob15i9WStHxW-bmo4gXRZTXQ",
+        "expected_error": "AUTHORIZATION_INVALID",
+        "id": "assertion/wrong-scope",
+        "note": "`scope` is matched as an exact string.",
+        "now": 1735689900,
+        "presented_by": "alpha",
+        "verifies": [
+          "hatm.v1.authz.ASSERTION_PROFILE"
+        ]
+      },
+      {
+        "compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qtcm9vdC0xIiwidHlwIjoiSldUIn0.eyJleHAiOjE3MzUwODUxMDAsImlzcyI6InRlc3QtYXV0aG9yaXR5IiwianVyIjpbIkZSIiwiSU5UTCJdLCJuYmYiOjE3MzQ0ODAzMDAsInNjb3BlIjoibm90LWhhdG0tcHNpLWV4Y2hhbmdlIiwic3ViIjoiYWxwaGEifQ.pRm-5nkg-9H87gEJCruJX5H0Rxt6Gxfza_RIfV6gCqpLHvXFcA782N9-0-lKqJ9bLHUIp2WkxpwuQhMcBF6DQA",
+        "expected_error": "AUTHORIZATION_INVALID",
+        "id": "assertion/expired-and-wrong-scope",
+        "note": "Expired combined with wrong scope pins the 403 sub-order: structure, binding and scope are checked before the temporal nbf/exp check, so AUTHORIZATION_INVALID wins even though the assertion is also expired.",
+        "now": 1735689900,
+        "presented_by": "alpha",
+        "verifies": [
+          "hatm.v1.authz.ASSERTION_PROFILE"
+        ]
+      },
+      {
+        "compact_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qtcm9vdC0xIiwidHlwIjoiSldUIn0.eyJleHAiOjE3MzYyOTQ3MDAsImlzcyI6InRlc3QtYXV0aG9yaXR5IiwianVyIjpbIkZSIiwiSU5UTCJdLCJuYmYiOjE3MzU2ODk4OTAsInNjb3BlIjoiaGF0bS1wc2ktZXhjaGFuZ2UiLCJzdWIiOiJhbHBoYSJ9.JUmnL2PZ2pSoPKlKvioe_78JYEy46ZKH3nDLswJVDDCk9CFvJmoqCA01jioNdBFZMYKlOgS1mmM3-76RxXq3fw",
+        "expected_error": "AUTHORIZATION_INVALID",
+        "id": "assertion/high-s-refused",
+        "note": "ES256 with s in the upper half of the group order: valid ECDSA, refused by this profile as \u00a78's LOW_S refuses it.",
+        "now": 1735689900,
+        "presented_by": "alpha",
+        "verifies": [
+          "hatm.v1.authz.ASSERTION_PROFILE"
+        ]
+      }
+    ],
+    "errors": [
+      {
+        "id": "errors/table",
+        "rows": [
+          {
+            "code": "AUTHORIZATION_MISSING",
+            "retryable": false,
+            "stage": 3,
+            "status": 403
+          },
+          {
+            "code": "AUTHORIZATION_INVALID",
+            "retryable": false,
+            "stage": 3,
+            "status": 403
+          },
+          {
+            "code": "AUTHORIZATION_EXPIRED",
+            "retryable": true,
+            "stage": 3,
+            "status": 403
+          },
+          {
+            "code": "SCOPE_MISMATCH",
+            "retryable": false,
+            "stage": 8,
+            "status": 409
+          }
+        ],
+        "verifies": [
+          "hatm.v1.authz.PRESENT"
+        ]
+      },
+      {
+        "id": "errors/evaluation-order-with-stage-3",
+        "model_cases": [
+          {
+            "conditions": [
+              "AUTHORIZATION_EXPIRED",
+              "MALFORMED_REQUEST"
+            ],
+            "expected": "MALFORMED_REQUEST",
+            "how": "errors.first_failing() model",
+            "why": "parse precedes authorization"
+          },
+          {
+            "conditions": [
+              "AUTHORIZATION_EXPIRED",
+              "AUTHORIZATION_INVALID"
+            ],
+            "expected": "AUTHORIZATION_INVALID",
+            "how": "errors.first_failing() model",
+            "why": "temporal is last in 403"
+          },
+          {
+            "conditions": [
+              "SCOPE_MISMATCH",
+              "SESSION_UNKNOWN"
+            ],
+            "expected": "SESSION_UNKNOWN",
+            "how": "errors.first_failing() model",
+            "why": "scope is last in stage 8"
+          }
+        ],
+        "note": "Stage 3 is empty in the core and populated here; these are the cases where that changes the answer.",
+        "real_cases": [
+          {
+            "conditions": [
+              "AUTHORIZATION_EXPIRED",
+              "TIMESTAMP_INVALID"
+            ],
+            "expected": "AUTHORIZATION_EXPIRED",
+            "how": "real composed execution via MockPeer.handle()",
+            "why": "an expired assertion on a stale timestamp is AUTHORIZATION_EXPIRED (403, retryable), not TIMESTAMP_INVALID (400, non-retryable): stage 3 precedes stage 6, and inverting the retryability tells a peer that holds a fresh assertion to abandon a cycle it could have completed"
+          },
+          {
+            "conditions": [
+              "AUTHORIZATION_MISSING",
+              "UNSUPPORTED_VERSION"
+            ],
+            "expected": "AUTHORIZATION_MISSING",
+            "how": "real composed execution via MockPeer.handle()",
+            "why": "stage 3 precedes stage 4"
+          }
+        ],
+        "verifies": [
+          "hatm.v1.authz.PRESENT"
+        ]
+      },
+      {
+        "cause": "No authorization assertion presented (\u00a79)",
+        "code": "AUTHORIZATION_MISSING",
+        "conditions": "no `authorization` field on an otherwise well-formed request",
+        "id": "errors/vector-AUTHORIZATION_MISSING",
+        "response": {
+          "error": {
+            "code": "AUTHORIZATION_MISSING",
+            "message": "no authorization assertion presented",
+            "retryable": false
+          }
+        },
+        "retryable": false,
+        "stage": 3,
+        "status": 403,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.authz.PRESENT"
+        ]
+      },
+      {
+        "cause": "Assertion signature or claims fail validation",
+        "code": "AUTHORIZATION_INVALID",
+        "conditions": "`authorization` is not a well-formed compact JWS",
+        "id": "errors/vector-AUTHORIZATION_INVALID",
+        "response": {
+          "error": {
+            "code": "AUTHORIZATION_INVALID",
+            "message": "assertion is not a three-segment compact JWS",
+            "retryable": false
+          }
+        },
+        "retryable": false,
+        "stage": 3,
+        "status": 403,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.authz.PRESENT"
+        ]
+      },
+      {
+        "cause": "Assertion validity window has passed",
+        "code": "AUTHORIZATION_EXPIRED",
+        "conditions": "a structurally valid, correctly-scoped assertion past its `exp`",
+        "id": "errors/vector-AUTHORIZATION_EXPIRED",
+        "response": {
+          "error": {
+            "code": "AUTHORIZATION_EXPIRED",
+            "message": "assertion expired at 1735085100 (now=1735689900); the peer may hold a newer one",
+            "retryable": true
+          }
+        },
+        "retryable": true,
+        "stage": 3,
+        "status": 403,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.authz.PRESENT"
+        ]
+      },
+      {
+        "cause": "Mutual-jurisdiction digests disagree (\u00a79.3)",
+        "code": "SCOPE_MISMATCH",
+        "conditions": "an initiate request whose scope_digest disagrees with the responder's own freshly-computed mutual-set digest",
+        "id": "errors/vector-SCOPE_MISMATCH",
+        "response": {
+          "error": {
+            "code": "SCOPE_MISMATCH",
+            "message": "my mutual set digests to 69cce0f707cbe993, theirs to '0000000000000000'",
+            "retryable": false
+          }
+        },
+        "retryable": false,
+        "stage": 8,
+        "status": 409,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.authz.DIGEST"
+        ]
+      }
+    ],
+    "exchange": [
+      {
+        "cycle": 5785633,
+        "id": "exchange/full-worked-exchange-authz",
+        "initiator": "bravo",
+        "initiator_record": {
+          "canaries_only": false,
+          "canary_ok": true,
+          "counts": [
+            3,
+            3
+          ],
+          "cycle": 5785633,
+          "local_cause": null,
+          "mapping_version": "e88af834c70f9d2f",
+          "matched": [
+            "d:831840fffffffff:20:482136",
+            "d:831840fffffffff:20:482137"
+          ],
+          "mutual": [
+            "FR",
+            "INTL"
+          ],
+          "outcome": "OK",
+          "own_declaration": [
+            "d:831840fffffffff:20:482136",
+            "d:831840fffffffff:20:482137",
+            "k:alpha~bravo:5785633"
+          ],
+          "pair_id": "alpha~bravo",
+          "role": "initiator",
+          "withheld": [
+            [
+              "d:831f10fffffffff:20:482136",
+              "OUT_OF_SCOPE_JURISDICTION"
+            ],
+            [
+              "d:831f10fffffffff:20:482137",
+              "OUT_OF_SCOPE_JURISDICTION"
+            ]
+          ]
+        },
+        "mapping_version": "e88af834c70f9d2f",
+        "mutual": [
+          "FR",
+          "INTL"
+        ],
+        "note": "The core exchange with the profile active: rounds 1 and 2 carry the assertion and scope_digest, the German cell is withheld on both sides and recorded as such, the French cell matches, and the canary \u2014 appended after the filter \u2014 still lands.",
+        "responder": "alpha",
+        "responder_record": {
+          "canaries_only": false,
+          "canary_ok": true,
+          "counts": [
+            3,
+            3
+          ],
+          "cycle": 5785633,
+          "local_cause": null,
+          "mapping_version": "e88af834c70f9d2f",
+          "matched": [
+            "d:831840fffffffff:20:482136",
+            "d:831840fffffffff:20:482137"
+          ],
+          "mutual": [
+            "FR",
+            "INTL"
+          ],
+          "outcome": "OK",
+          "own_declaration": [
+            "d:831840fffffffff:20:482136",
+            "d:831840fffffffff:20:482137",
+            "k:alpha~bravo:5785633"
+          ],
+          "pair_id": "alpha~bravo",
+          "role": "responder",
+          "withheld": [
+            [
+              "d:831f10fffffffff:20:482136",
+              "OUT_OF_SCOPE_JURISDICTION"
+            ],
+            [
+              "d:831f10fffffffff:20:482137",
+              "OUT_OF_SCOPE_JURISDICTION"
+            ]
+          ]
+        },
+        "step1_initiate_request": {
+          "authorization": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qtcm9vdC0xIiwidHlwIjoiSldUIn0.eyJleHAiOjE3MzYyOTQ3MDAsImlzcyI6InRlc3QtYXV0aG9yaXR5IiwianVyIjpbIkZSIiwiSU5UTCJdLCJuYmYiOjE3MzU2ODk5MDAsInNjb3BlIjoiaGF0bS1wc2ktZXhjaGFuZ2UiLCJzdWIiOiJicmF2byJ9.nuz3wiZdwdW5iDzan6_Ww4y4STlpu6tRKNBf4EDeeF8wuD9djwtxoTqvaioDaH3i-WQxKuGqQ1jhncmC07gdRQ",
+          "cycle": 5785633,
+          "elements": [
+            "IFbZ8TsVHzB09D3bqjds6_wqmJ7UKCZ7LzZtKWytwFk",
+            "SIshqg6ZFuFfYHeHdI4za4ptBQbSfHeIuG1TPpooFVw",
+            "WDplWLtCHFuGdRuPxrcSSNSEKBFXVEvVnMsXQXN1rXo"
+          ],
+          "scope_digest": "69cce0f707cbe993",
+          "sender": "bravo",
+          "session_id": "00000000-0000-4000-8000-0000000a0001",
+          "timestamp": "2025-01-01T00:05:00Z",
+          "wire_version": "1.0"
+        },
+        "step2_respond_response": {
+          "authorization": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qtcm9vdC0xIiwidHlwIjoiSldUIn0.eyJleHAiOjE3MzYyOTQ3MDAsImlzcyI6InRlc3QtYXV0aG9yaXR5IiwianVyIjpbIkZSIiwiSU5UTCJdLCJuYmYiOjE3MzU2ODk5MDAsInNjb3BlIjoiaGF0bS1wc2ktZXhjaGFuZ2UiLCJzdWIiOiJhbHBoYSJ9.qM0RiWbUp1N_Pg8K619wSY6dk9gXZ5_gx8BslZVlhx0VoaS-h7xbiIjBoBFB6ku6jWyCWx9h_7QYuH6aLQvscQ",
+          "elements": [
+            "iI8B6SejrTCeyTL-JfuyCkd_mXJ4dSxMF8kWKOPwrkA",
+            "XjBzYYroyGN7CCgHUkyUqzh_Ngc4Hx2x5IPgW7NUVxo",
+            "AHW_EqBOjLB0t9hIUdaCj-gu97X7qdh_E0z78UMw5n4"
+          ],
+          "initiator_elements_double_encrypted": [
+            "GVyja7hxZ3qaE3wClC58FA",
+            "1EPPEEAFTA3rsfm8rN6Fcg",
+            "KR20zs9BvQAIw3uLgNmtUw"
+          ],
+          "responder": "alpha",
+          "scope_digest": "69cce0f707cbe993",
+          "session_id": "00000000-0000-4000-8000-0000000a0001",
+          "wire_version": "1.0"
+        },
+        "step3_complete_request": {
+          "cycle": 5785633,
+          "intersections_found": 3,
+          "responder_elements_double_encrypted": [
+            "GVyja7hxZ3qaE3wClC58FA",
+            "1EPPEEAFTA3rsfm8rN6Fcg",
+            "KR20zs9BvQAIw3uLgNmtUw"
+          ],
+          "sender": "bravo",
+          "session_id": "00000000-0000-4000-8000-0000000a0001",
+          "timestamp": "2025-01-01T00:05:00Z",
+          "wire_version": "1.0"
+        },
+        "step4_finish_response": {
+          "intersections_found": 3,
+          "session_id": "00000000-0000-4000-8000-0000000a0001",
+          "wire_version": "1.0"
+        },
+        "verifies": [
+          "hatm.v1.authz.PRESENT",
+          "hatm.v1.authz.DIGEST",
+          "hatm.v1.authz.FILTER",
+          "hatm.v1.authz.FILTER_BINDING",
+          "hatm.v1.authz.PEER_RETAIN"
+        ]
+      },
+      {
+        "craft": [
+          [
+            "831f10fffffffff",
+            20500.0
+          ]
+        ],
+        "declared": [
+          "k:alpha~bravo:5785633"
+        ],
+        "id": "exchange/canary-survives-the-filter",
+        "mutual": [
+          "FR",
+          "INTL"
+        ],
+        "note": "A party whose every element is withheld still declares the canary, so the exchange proves itself even when the filter prunes everything.",
+        "verifies": [
+          "hatm.v1.authz.FILTER",
+          "hatm.v1.authz.CANARY_AFTER_FILTER"
+        ],
+        "withheld": [
+          [
+            "d:831f10fffffffff:20:482136",
+            "OUT_OF_SCOPE_JURISDICTION"
+          ],
+          [
+            "d:831f10fffffffff:20:482137",
+            "OUT_OF_SCOPE_JURISDICTION"
+          ]
+        ]
+      },
+      {
+        "expected_error": "SCOPE_MISMATCH",
+        "id": "exchange/round-2-digest-disagrees",
+        "initiator_record_local_cause": "SCOPE_MISMATCH",
+        "initiator_record_outcome": "FAILED",
+        "note": "The initiator MUST NOT send /psi/complete, MUST record the exchange FAILED with cause SCOPE_MISMATCH, and MUST alert.",
+        "response": {
+          "error": {
+            "code": "SCOPE_MISMATCH",
+            "message": "round 2 digest disagrees; not sending complete",
+            "retryable": false
+          }
+        },
+        "verifies": [
+          "hatm.v1.authz.DIGEST"
+        ]
+      }
+    ],
+    "health": [
+      {
+        "authorization": "eyJhbGciOiJFUzI1NiIsImtpZCI6InRlc3Qtcm9vdC0xIiwidHlwIjoiSldUIn0.eyJleHAiOjE3MzYyOTQ3MDAsImlzcyI6InRlc3QtYXV0aG9yaXR5IiwianVyIjpbIkZSIiwiSU5UTCJdLCJuYmYiOjE3MzU2ODk5MDAsInNjb3BlIjoiaGF0bS1wc2ktZXhjaGFuZ2UiLCJzdWIiOiJhbHBoYSJ9.qM0RiWbUp1N_Pg8K619wSY6dk9gXZ5_gx8BslZVlhx0VoaS-h7xbiIjBoBFB6ku6jWyCWx9h_7QYuH6aLQvscQ",
+        "id": "health/authorization-published",
+        "note": "The RECOMMENDED publication point: unsigned, untrusted, the assertion authenticates itself against the annex roots.",
+        "verifies": [
+          "hatm.v1.authz.PUBLISH"
+        ]
+      }
+    ],
+    "jurisdiction": [
+      {
+        "id": "jurisdiction/artifact-pin",
+        "jurisdiction_mapping_version": "e88af834c70f9d2f",
+        "records": 41162,
+        "strict_overrides": [],
+        "verifies": [
+          "hatm.v1.authz.MAPPING_PIN",
+          "hatm.v1.authz.MAPPING_FORMAT"
+        ]
+      },
+      {
+        "cases": [
+          {
+            "case": "intl-only",
+            "cell": "830000fffffffff",
+            "declarable": true,
+            "jurisdictions": [
+              "INTL"
+            ]
+          },
+          {
+            "case": "in-M",
+            "cell": "831840fffffffff",
+            "declarable": true,
+            "jurisdictions": [
+              "FR",
+              "INTL"
+            ]
+          },
+          {
+            "case": "not-in-M",
+            "cell": "830249fffffffff",
+            "declarable": false,
+            "jurisdictions": [
+              "CA"
+            ]
+          },
+          {
+            "case": "multi-jurisdiction",
+            "cell": "830001fffffffff",
+            "declarable": true,
+            "jurisdictions": [
+              "INTL",
+              "NO",
+              "RU"
+            ]
+          }
+        ],
+        "id": "jurisdiction/border-rule",
+        "mutual": [
+          "FR",
+          "INTL"
+        ],
+        "verifies": [
+          "hatm.v1.authz.BORDER_RULE",
+          "hatm.v1.authz.FILTER"
+        ]
+      },
+      {
+        "id": "jurisdiction/filter-is-element-scoped",
+        "kept": [
+          "d:830000fffffffff:16:482136"
+        ],
+        "mutual": [
+          "FR",
+          "INTL"
+        ],
+        "note": "A craft straddling declarable and non-declarable cells keeps the declarable ones and is never dropped.",
+        "verifies": [
+          "hatm.v1.authz.FILTER"
+        ],
+        "withheld": [
+          {
+            "element": "d:830249fffffffff:16:482136",
+            "reason": "OUT_OF_SCOPE_JURISDICTION"
+          }
+        ]
+      },
+      {
+        "artifact_fragment_text": "hatm-jurisdiction-artifact/1\nresolution=3\nrecords=7\noverrides=1\n--\n830000fffffffff,INTL\n830001fffffffff,CA;INTL\n830002fffffffff,DE;FR;INTL\n830003fffffffff,FR\n830004fffffffff,DE\n830005fffffffff,JP\n830006fffffffff,INTL\n--\nFR,strict\n",
+        "id": "jurisdiction/mapping-artifact-fragment",
+        "jurisdiction_mapping_version": "f950543a740b9241",
+        "note": "A small, complete artifact so a party can reproduce the mapping digest entirely offline. The digest binds the artifact through scope_digest, not through params_digest.",
+        "verifies": [
+          "hatm.v1.authz.MAPPING_PIN",
+          "hatm.v1.authz.MAPPING_FORMAT"
+        ]
+      },
+      {
+        "base_fragment_text": "hatm-jurisdiction-artifact/1\nresolution=3\nrecords=7\noverrides=1\n--\n830000fffffffff,INTL\n830001fffffffff,CA;INTL\n830002fffffffff,DE;FR;INTL\n830003fffffffff,FR\n830004fffffffff,DE\n830005fffffffff,JP\n830006fffffffff,INTL\n--\nFR,strict\n",
+        "cases": [
+          {
+            "case": "cell-removed",
+            "description": "a mapping record silently dropped from the body while the header's `records=7` is left unchanged",
+            "reason": "header states 7 records, section holds 6",
+            "refused": true
+          },
+          {
+            "case": "empty-image",
+            "description": "a cell mapped to the empty set of jurisdictions",
+            "reason": "cell '830005fffffffff' has an empty image",
+            "refused": true
+          },
+          {
+            "case": "code-outside-alphabet",
+            "description": "a three-letter code that is not INTL",
+            "reason": "'JPN' is not an uppercase ISO 3166-1 alpha-2 code or 'INTL' [hatm.v1.authz.CODE_ALPHABET]",
+            "refused": true
+          },
+          {
+            "case": "lowercase-code",
+            "description": "a well-formed code rendered in lowercase",
+            "reason": "'jp' is not an uppercase ISO 3166-1 alpha-2 code or 'INTL' [hatm.v1.authz.CODE_ALPHABET]",
+            "refused": true
+          }
+        ],
+        "id": "jurisdiction/negative-loader-cases",
+        "note": "Four named negative cases, each one mutation away from the fragment above. The loader MUST refuse every one.",
+        "verifies": [
+          "hatm.v1.authz.MAPPING_FORMAT",
+          "hatm.v1.authz.CODE_ALPHABET"
+        ]
+      },
+      {
+        "cases": [
+          {
+            "case": "no-override",
+            "cell": "830002fffffffff",
+            "declarable": true,
+            "mutual": [
+              "DE",
+              "INTL"
+            ],
+            "strict": []
+          },
+          {
+            "case": "override-on-in-M-jurisdiction",
+            "cell": "830002fffffffff",
+            "declarable": true,
+            "mutual": [
+              "DE",
+              "FR",
+              "INTL"
+            ],
+            "strict": [
+              "FR"
+            ]
+          },
+          {
+            "case": "override-on-out-of-M-jurisdiction",
+            "cell": "830002fffffffff",
+            "declarable": false,
+            "mutual": [
+              "DE",
+              "INTL"
+            ],
+            "strict": [
+              "FR"
+            ]
+          }
+        ],
+        "id": "jurisdiction/border-override-cases",
+        "note": "The published artifact carries zero overrides, so the strict branch has no coverage from anything that ships; these three cases are this suite's only exercise of it.",
+        "verifies": [
+          "hatm.v1.authz.BORDER_RULE"
+        ]
+      }
+    ],
+    "scope": [
+      {
+        "encoded": "FR,INTL,US",
+        "id": "scope/set-encoding",
+        "jur_a": [
+          "DE",
+          "FR",
+          "US"
+        ],
+        "jur_b": [
+          "FR",
+          "US",
+          "JP"
+        ],
+        "mutual": [
+          "FR",
+          "INTL",
+          "US"
+        ],
+        "note": "Sorted by Unicode code point, so INTL falls between IN and IQ.",
+        "verifies": [
+          "hatm.v1.authz.SET_ENCODING"
+        ]
+      },
+      {
+        "encoded": "FR,INTL,US",
+        "id": "scope/digest",
+        "mapping_version": "e88af834c70f9d2f",
+        "scope_digest": "66b2c6192a2a772b",
+        "verifies": [
+          "hatm.v1.authz.DIGEST"
+        ]
+      },
+      {
+        "expected_error": "SCOPE_MISMATCH",
+        "id": "scope/digest-mismatch",
+        "note": "Refused before any element is processed.",
+        "ours": "328e47b53952924b",
+        "theirs": "66b2c6192a2a772b",
+        "verifies": [
+          "hatm.v1.authz.DIGEST"
+        ]
+      },
+      {
+        "digest_if_computed_under_offered_M": "5719a7708e3d7688",
+        "digest_if_computed_under_prepared_M": "08629079d01dc339",
+        "element": "d:830004fffffffff:9:482136",
+        "id": "scope/filter-binding",
+        "jurisdiction_mapping_version": "f950543a740b9241",
+        "kept_under_offered_M": [],
+        "kept_under_prepared_M": [
+          "d:830004fffffffff:9:482136"
+        ],
+        "must_not_complete": true,
+        "note": "A sender that filters at prepare time under `prepared_under` but caches the array and recomputes only the cheap digest at send time under `offered_when` ships a DE element under the digest for M={INTL}; both parties compute the same digest and SCOPE_MISMATCH never fires. authz.FILTER_BINDING requires the filtered array and the M it was filtered under to be held as one object.",
+        "offered_when": [
+          "INTL"
+        ],
+        "prepared_under": [
+          "DE",
+          "INTL"
+        ],
+        "verifies": [
+          "hatm.v1.authz.FILTER_BINDING"
+        ],
+        "wire_scope_digest_a_correct_sender_sends": "5719a7708e3d7688",
+        "withheld_under_offered_M": [
+          [
+            "d:830004fffffffff:9:482136",
+            "OUT_OF_SCOPE_JURISDICTION"
+          ]
+        ],
+        "withheld_under_prepared_M": []
+      }
+    ]
+  },
+  "suite": "hatm-v1-authz-vectors-1.0-rc.1",
+  "test_authority": {
+    "iss": "test-authority",
+    "kid": "test-root-1",
+    "private_scalar_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+  },
+  "wire_version": "1.0"
+}

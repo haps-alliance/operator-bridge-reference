@@ -1,0 +1,483 @@
+openapi: "3.1.0"
+info:
+  title: HATM PSI
+  version: "1.0"
+  description: >
+    Wire contract for HATM Private Set Intersection v1.0. NORMATIVE FOR MESSAGE
+    STRUCTURE ONLY. Behaviour — ordering preservation, the cycle window, the
+    count cross-check, canary semantics, retry rules — is normative in the prose
+    specification (HATM_PSI_SPEC_v1.0.md), which governs where the two
+    disagree; such a disagreement is a defect to report, not a licence to choose.
+    Requirement identifiers cited below refer to that document. Fields defined
+    by an active extension profile are specified in that profile's own OpenAPI
+    document (`hatm_psi_v1_authz_openapi.yaml` for `authz-v1`). A receiver MUST
+    ignore unknown top-level body fields [hatm.v1.api.EXTENSIONS].
+
+servers:
+  - url: "https://{operator-host}/hatm/v1"
+    variables:
+      operator-host:
+        default: "example.invalid"
+        description: >
+          The addressed operator's Appendix B `base_url` host — for the party
+          this request targets, not a value either party invents.
+
+security:
+  - httpMessageSignature: []
+
+paths:
+  /psi/initiate:
+    post:
+      operationId: psiInitiate
+      summary: "Round 1 -> 2: initiator's declaration in, responder's answer out"
+      parameters:
+        - $ref: "#/components/parameters/SignatureInput"
+        - $ref: "#/components/parameters/Signature"
+        - $ref: "#/components/parameters/ContentDigest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InitiateRequest"
+      responses:
+        "200":
+          description: Round 2 response
+          headers:
+            Signature-Input:
+              $ref: "#/components/headers/SignatureInput"
+            Signature:
+              $ref: "#/components/headers/Signature"
+            Content-Digest:
+              $ref: "#/components/headers/ContentDigest"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InitiateResponse"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /psi/complete:
+    post:
+      operationId: psiComplete
+      summary: "Round 3: responder's array double-encrypted, counts cross-checked"
+      parameters:
+        - $ref: "#/components/parameters/SignatureInput"
+        - $ref: "#/components/parameters/Signature"
+        - $ref: "#/components/parameters/ContentDigest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompleteRequest"
+      responses:
+        "200":
+          description: Completion acknowledged; responder's count returned
+          headers:
+            Signature-Input:
+              $ref: "#/components/headers/SignatureInput"
+            Signature:
+              $ref: "#/components/headers/Signature"
+            Content-Digest:
+              $ref: "#/components/headers/ContentDigest"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompleteResponse"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        default:
+          $ref: "#/components/responses/Error"
+
+  /health:
+    get:
+      operationId: health
+      summary: Unauthenticated readiness, conformance and canary readback
+      security: []
+      responses:
+        "200":
+          description: Health snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+
+components:
+  securitySchemes:
+    httpMessageSignature:
+      type: http
+      scheme: signature
+      description: >
+        RFC 9421, one fixed profile [hatm.v1.auth.SIGNING]; algorithm
+        `ecdsa-p256-sha256` (ECDSA over P-256 with SHA-256); the signature is
+        the fixed-length 64-byte `r || s` encoding, never DER, with `s` in the
+        lower half of the group order [hatm.v1.auth.LOW_S]; `keyid` is the RFC
+        7638 JWK thumbprint of the signing key [hatm.v1.auth.KEYID];
+        content-digest sha-256 per RFC 9530; covered-component lists,
+        parameters and [hatm.v1.auth.AUTHORITY_FROM_ANNEX] are normative in
+        specification §8; keys come from the peer's JWKS URL pinned by
+        thumbprint in the annex [hatm.v1.auth.PINNING].
+
+  parameters:
+    SignatureInput:
+      name: Signature-Input
+      in: header
+      required: true
+      description: >
+        RFC 9421 signature parameters and covered-component list, profile fixed
+        by specification §8 [hatm.v1.auth.SIGNING].
+      schema:
+        type: string
+    Signature:
+      name: Signature
+      in: header
+      required: true
+      description: >
+        RFC 9421 signature value under label "hatm", specification §8
+        [hatm.v1.auth.SIGNING].
+      schema:
+        type: string
+    ContentDigest:
+      name: Content-Digest
+      in: header
+      required: true
+      description: >
+        RFC 9530 sha-256 digest of this exact body; a covered component of the
+        signature, specification §8.
+      schema:
+        type: string
+
+  headers:
+    SignatureInput:
+      required: true
+      description: >
+        RFC 9421 signature parameters and covered-component list for this
+        response — the `;req` response profile of specification §8
+        [hatm.v1.auth.SIGNING]. Responses are signed as well as requests.
+      schema:
+        type: string
+    Signature:
+      required: true
+      description: RFC 9421 signature value under label "hatm", specification §8.
+      schema:
+        type: string
+    ContentDigest:
+      required: true
+      description: >
+        RFC 9530 sha-256 digest of this exact response body, specification §8.
+      schema:
+        type: string
+    RetryAfter:
+      required: true
+      description: >
+        Seconds to wait before retrying. Mandatory on 429
+        [hatm.v1.api.RATE_LIMIT].
+      schema:
+        type: integer
+        minimum: 0
+
+  responses:
+    RateLimited:
+      description: >
+        `RATE_LIMITED` (§7.6) — the annex rate limit was exceeded.
+        `Retry-After` is mandatory on this response [hatm.v1.api.RATE_LIMIT].
+        Signed, like every response on the exchange routes (§8).
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/RetryAfter"
+        Signature-Input:
+          $ref: "#/components/headers/SignatureInput"
+        Signature:
+          $ref: "#/components/headers/Signature"
+        Content-Digest:
+          $ref: "#/components/headers/ContentDigest"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+
+    Error:
+      description: >
+        Any non-200 outcome. The code enum, its HTTP status pairing, per-code
+        retryability and the evaluation order are normative in specification
+        §7.6 [hatm.v1.api.ERROR_TABLE]. Signed, like every response on the
+        exchange routes (§8); a refusal a peer cannot verify is not a refusal.
+      headers:
+        Signature-Input:
+          $ref: "#/components/headers/SignatureInput"
+        Signature:
+          $ref: "#/components/headers/Signature"
+        Content-Digest:
+          $ref: "#/components/headers/ContentDigest"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+
+  schemas:
+    WireVersion:
+      type: string
+      pattern: "^[0-9]+\\.[0-9]+$"
+      description: >
+        The wire version this message speaks. v1.0 is the only version defined, but
+        the field is not pinned to a constant: specification §7.1.1 provides per-pair
+        version negotiation, and a successor must be expressible without reissuing
+        this schema.
+      examples: ["1.0"]
+
+    OperatorId:
+      type: string
+      pattern: "^[a-z0-9](?:[a-z0-9-]{1,30}[a-z0-9])$"
+      description: >
+        Operator identifier from the parameter-annex registry, in the grammar of
+        specification §6.2 [hatm.v1.flow.OPERATOR_ID]: 3 to 32 lowercase letters,
+        digits and hyphens, not starting or ending with a hyphen. On every route it
+        MUST name the operator bound to the signing key [hatm.v1.api.SENDER_BOUND].
+
+    Cycle:
+      type: integer
+      minimum: 0
+      description: >
+        floor(unix_time / interval_s), where interval_s is the pair's Appendix
+        B exchange interval (at least 300 s). A scheduling and deduplication
+        index only: it appears in no hash of a declared element and in no key.
+
+    SingleEncryptedElement:
+      type: string
+      description: >
+        Base64url (unpadded) of the 32-byte canonical ristretto255 encoding.
+        The pattern admits only canonical base64url spellings: a 32-byte value needs 43
+        base64 characters carrying 258 bits for 256 bits of data, so the final
+        character's low 2 bits MUST be zero — restricting it to 16 of the 64
+        base64url characters. (This schema does not encode
+        [hatm.v1.flow.VALIDATE]: the all-zero encoding is a canonical,
+        well-formed value here and is refused one stage later, as
+        `ELEMENT_INVALID`, for being the group identity — see §7.6.)
+      pattern: "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+
+    DoubleEncryptedElement:
+      type: string
+      description: >
+        Base64url (unpadded) of the first 16 bytes of SHA-256 of the 32-byte
+        encoding. The pattern admits only canonical encodings: a 16-byte value
+        needs 22 base64 characters carrying 132 bits for 128 bits of data, so
+        the final character's low 4 bits MUST be zero — restricting it to 4 of
+        the 64 base64url characters.
+      pattern: "^[A-Za-z0-9_-]{21}[AQgw]$"
+
+    SessionId:
+      type: string
+      format: uuid
+      minLength: 36
+      maxLength: 36
+      description: >
+        UUIDv4, chosen by the initiator (specification §7.1). The version
+        nibble is constrained to `4` and the variant nibble to RFC 4122's
+        `8`/`9`/`a`/`b`, so a v5 (or any other version) value does not
+        validate against this schema.
+      pattern: "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+
+    CommonRequest:
+      type: object
+      required: [wire_version, session_id, cycle, sender, timestamp]
+      properties:
+        wire_version:
+          $ref: "#/components/schemas/WireVersion"
+        session_id:
+          $ref: "#/components/schemas/SessionId"
+        cycle:
+          $ref: "#/components/schemas/Cycle"
+        sender:
+          $ref: "#/components/schemas/OperatorId"
+        timestamp:
+          type: string
+          format: date-time
+
+    InitiateRequest:
+      allOf:
+        - $ref: "#/components/schemas/CommonRequest"
+        - type: object
+          required: [elements]
+          properties:
+            elements:
+              type: array
+              description: >
+                An empty array is structurally valid here and refused one stage
+                later as DECLARATION_EMPTY (specification §7.6, stage 9), so this
+                schema deliberately sets no minItems.
+              items:
+                $ref: "#/components/schemas/SingleEncryptedElement"
+
+    InitiateResponse:
+      type: object
+      required:
+        [wire_version, session_id, responder,
+         initiator_elements_double_encrypted, elements]
+      properties:
+        wire_version:
+          $ref: "#/components/schemas/WireVersion"
+        session_id:
+          $ref: "#/components/schemas/SessionId"
+        responder:
+          $ref: "#/components/schemas/OperatorId"
+        initiator_elements_double_encrypted:
+          type: array
+          description: >
+            The initiator's array, double-encrypted, IN THE ORDER RECEIVED
+            [hatm.v1.flow.ORDER_PRESERVED].
+          items:
+            $ref: "#/components/schemas/DoubleEncryptedElement"
+        elements:
+          type: array
+          description: The responder's own declaration, shuffled.
+          items:
+            $ref: "#/components/schemas/SingleEncryptedElement"
+
+    CompleteRequest:
+      allOf:
+        - $ref: "#/components/schemas/CommonRequest"
+        - type: object
+          required: [responder_elements_double_encrypted, intersections_found]
+          properties:
+            responder_elements_double_encrypted:
+              type: array
+              description: >
+                The responder's array, double-encrypted, IN THE ORDER RECEIVED
+                [hatm.v1.flow.ORDER_PRESERVED].
+              items:
+                $ref: "#/components/schemas/DoubleEncryptedElement"
+            intersections_found:
+              type: integer
+              minimum: 0
+              description: >
+                The initiator's locally computed intersection count, the
+                canary included [hatm.v1.flow.CROSS_CHECK].
+
+    CompleteResponse:
+      type: object
+      required: [wire_version, session_id, intersections_found]
+      properties:
+        wire_version:
+          $ref: "#/components/schemas/WireVersion"
+        session_id:
+          $ref: "#/components/schemas/SessionId"
+        intersections_found:
+          type: integer
+          minimum: 0
+
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, retryable]
+          properties:
+            code:
+              type: string
+              enum:
+                - MALFORMED_REQUEST
+                - ELEMENT_INVALID
+                - CYCLE_INVALID
+                - TIMESTAMP_INVALID
+                - DECLARATION_EMPTY
+                - DECLARATION_TOO_LARGE
+                - SIGNATURE_INVALID
+                - KEY_UNKNOWN
+                - ROLE_CONFLICT
+                - SESSION_DUPLICATE_ID
+                - SESSION_DUPLICATE_CYCLE
+                - SESSION_STATE_INVALID
+                - SESSION_UNKNOWN
+                - SESSION_EXPIRED
+                - UNSUPPORTED_VERSION
+                - RATE_LIMITED
+                - INTERNAL_ERROR
+                - DECLARATION_UNAVAILABLE
+            message:
+              type: string
+              description: >
+                Human-readable; MUST NOT be parsed and MUST NOT restate the code
+                [hatm.v1.api.ERROR_ENVELOPE].
+            detail:
+              type: object
+              additionalProperties: true
+            retryable:
+              type: boolean
+              description: >
+                Restates the normative §7.6 column for convenience; the table
+                governs.
+
+    Health:
+      type: object
+      required:
+        [status, wire_version, supported_wire_versions, server_time,
+         declaration_ready, params_digest, pending_params_change, build_id,
+         vector_suite_passed, peers]
+      properties:
+        status:
+          type: string
+          enum: [ready, not_ready]
+        wire_version:
+          $ref: "#/components/schemas/WireVersion"
+        supported_wire_versions:
+          type: array
+          minItems: 1
+          description: >
+            Every wire version this party accepts [hatm.v1.api.VERSION].
+            A pair's active version is recorded in the annex, not negotiated in
+            band [hatm.v1.api.VERSION].
+          items:
+            $ref: "#/components/schemas/WireVersion"
+        server_time:
+          type: string
+          format: date-time
+        declaration_ready:
+          type: boolean
+        params_digest:
+          type: string
+          pattern: "^[0-9a-f]{16}$"
+          description: >
+            Digest of the seven shared parameter lines, specification §3.2.1
+            [hatm.v1.encoding.PARAMS_DIGEST]. Published so a mismatch can be
+            diagnosed without running an exchange [hatm.v1.api.HEALTH].
+        pending_params_change:
+          description: >
+            A scheduled parameter change [hatm.v1.meta.PARAM_CHANGE], or null
+            when none is scheduled. One object rather than two nullable
+            fields, so a half-scheduled change cannot be expressed. A receiver
+            MUST NOT refuse an exchange on anything read here
+            [hatm.v1.api.HEALTH]; these fields are for diagnosis.
+          oneOf:
+            - type: "null"
+            - type: object
+              required: [params_digest, effective_cycle]
+              additionalProperties: false
+              properties:
+                params_digest:
+                  type: string
+                  pattern: "^[0-9a-f]{16}$"
+                effective_cycle:
+                  $ref: "#/components/schemas/Cycle"
+        build_id:
+          type: string
+        vector_suite_passed:
+          type: [string, "null"]
+          description: >
+            Identifier of the vector-suite version this build passes, or null
+            if it has not run it (specification §13).
+        peers:
+          type: object
+          description: Keyed by pair_id [hatm.v1.canary.HEALTH].
+          additionalProperties:
+            type: object
+            required: [last_canary_ok, last_canary_at]
+            properties:
+              last_canary_ok:
+                type: [boolean, "null"]
+              last_canary_at:
+                type: [string, "null"]
+                format: date-time

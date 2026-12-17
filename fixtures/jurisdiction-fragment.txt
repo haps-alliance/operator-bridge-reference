@@ -1,0 +1,14 @@
+hatm-jurisdiction-artifact/1
+resolution=3
+records=7
+overrides=1
+--
+830000fffffffff,INTL
+830001fffffffff,CA;INTL
+830002fffffffff,DE;FR;INTL
+830003fffffffff,FR
+830004fffffffff,DE
+830005fffffffff,JP
+830006fffffffff,INTL
+--
+FR,strict

@@ -1,0 +1,2225 @@
+{
+  "covered_requirements": [
+    "hatm.v1.api.COMPLETE_SENDER",
+    "hatm.v1.api.CYCLE_WINDOW",
+    "hatm.v1.api.ERROR_ENVELOPE",
+    "hatm.v1.api.ERROR_TABLE",
+    "hatm.v1.api.EVAL_ORDER",
+    "hatm.v1.api.EXTENSIONS",
+    "hatm.v1.api.HEALTH",
+    "hatm.v1.api.RATE_LIMIT",
+    "hatm.v1.api.REQUEST_CYCLE_GOVERNS",
+    "hatm.v1.api.SENDER_BOUND",
+    "hatm.v1.api.VERSION",
+    "hatm.v1.auth.AUTHORITY_FROM_ANNEX",
+    "hatm.v1.auth.INTRODUCTION",
+    "hatm.v1.auth.KEYID",
+    "hatm.v1.auth.LOW_S",
+    "hatm.v1.auth.PINNING",
+    "hatm.v1.auth.SIGNING",
+    "hatm.v1.auth.VERIFY",
+    "hatm.v1.canary.CELL",
+    "hatm.v1.canary.FAIL_CLOSED",
+    "hatm.v1.canary.HEALTH",
+    "hatm.v1.canary.NOT_A_MATCH",
+    "hatm.v1.canary.VERIFY",
+    "hatm.v1.crypto.GROUP",
+    "hatm.v1.crypto.SCALAR_PER_SESSION",
+    "hatm.v1.encoding.ELEMENT",
+    "hatm.v1.encoding.NOT_REPRESENTABLE",
+    "hatm.v1.encoding.PARAMS_DIGEST",
+    "hatm.v1.encoding.TIME_BUCKET",
+    "hatm.v1.fail.UNKNOWN_FLOOR",
+    "hatm.v1.flow.ARRAY_LENGTH",
+    "hatm.v1.flow.CALL_OFFSET",
+    "hatm.v1.flow.CROSS_CHECK",
+    "hatm.v1.flow.DECLARATION_IS_A_SET",
+    "hatm.v1.flow.IDEMPOTENT_COMPLETE",
+    "hatm.v1.flow.INITIATOR",
+    "hatm.v1.flow.ONE_SESSION",
+    "hatm.v1.flow.OPERATOR_ID",
+    "hatm.v1.flow.ORDER_PRESERVED",
+    "hatm.v1.flow.RETRY",
+    "hatm.v1.flow.SHUFFLE",
+    "hatm.v1.flow.VALIDATE",
+    "hatm.v1.meta.PARAM_CHANGE",
+    "hatm.v1.session.STATE",
+    "hatm.v1.size.CAP_PUBLISHED",
+    "hatm.v1.size.INGEST_ATTESTED",
+    "hatm.v1.size.NO_TRUNCATION",
+    "hatm.v1.spatial.COVERAGE",
+    "hatm.v1.spatial.HEIGHT_DATUM",
+    "hatm.v1.test.VECTORS"
+  ],
+  "params_digest": "31bad0235353d93c",
+  "profile": "core",
+  "sections": {
+    "canary": [
+      {
+        "cases": [
+          {
+            "canary": "k:alpha~bravo:5785633",
+            "cycle": 5785633,
+            "point_hex": "926b099f37849bd576dea032ae33cf3993ea3465d577528fd8e1ad650e1d271d"
+          },
+          {
+            "canary": "k:alpha~bravo:5785634",
+            "cycle": 5785634,
+            "point_hex": "b8de4d3c55480a5718b592e2442efc89027fd62f1a8b3800dfaffb5f7cacfc69"
+          },
+          {
+            "canary": "k:alpha~bravo:5785635",
+            "cycle": 5785635,
+            "point_hex": "826a44d69a17a0b31b17aa5340606d9294cde0d3f24f2e815def3ea51e16e069"
+          }
+        ],
+        "id": "canary/derived",
+        "note": "k:<pair_id>:<cycle>, both parties, every cycle, hashed under the same tag as everything else. Nothing about it is transmitted.",
+        "pair_id": "alpha~bravo",
+        "verifies": [
+          "hatm.v1.canary.CELL"
+        ]
+      },
+      {
+        "floor_s": 60,
+        "id": "canary/send-offset",
+        "note": "offset_s is SHA-256(prefix || pair_id || ':' || cycle)[0..4] mod 120 (the first four bytes, big-endian); send_delay_s = 60 + offset_s; send_at = cycle_start + send_delay_s.",
+        "offsets": [
+          {
+            "cycle": 5785633,
+            "offset_s": 78,
+            "send_at": 1735690038,
+            "send_delay_s": 138
+          },
+          {
+            "cycle": 5785634,
+            "offset_s": 116,
+            "send_at": 1735690376,
+            "send_delay_s": 176
+          },
+          {
+            "cycle": 5785635,
+            "offset_s": 51,
+            "send_at": 1735690611,
+            "send_delay_s": 111
+          }
+        ],
+        "prefix": "hatm-offset-v1:",
+        "spread_s": 120,
+        "verifies": [
+          "hatm.v1.flow.CALL_OFFSET"
+        ]
+      },
+      {
+        "cases": [
+          {
+            "cycle": 5785632,
+            "initiator": "alpha"
+          },
+          {
+            "cycle": 5785633,
+            "initiator": "bravo"
+          },
+          {
+            "cycle": 5785634,
+            "initiator": "alpha"
+          }
+        ],
+        "id": "canary/roles",
+        "pair_id": "alpha~bravo",
+        "verifies": [
+          "hatm.v1.flow.INITIATOR"
+        ]
+      }
+    ],
+    "crypto": [
+      {
+        "id": "crypto/scalars",
+        "note": "A deployment draws each session's scalar from a CSPRNG and never reuses or persists it. These two are the scalars every two-party vector in this suite was generated with, stated so the exchanges can be recomputed: 64 uniform bytes, wide-reduced mod L (little-endian, RFC 9496 \u00a74), giving the canonical 32-byte scalar.",
+        "scalar_a": {
+          "scalar_hex": "7a3c6282f02d37a05023b60d5428e6cc5961d4c31221937adae0b574e4d07205",
+          "uniform_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+        },
+        "scalar_b": {
+          "scalar_hex": "c96df00be8c42e58f4e1d8f2726694899b090dffc7e136634fc67427b85daf0b",
+          "uniform_hex": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f"
+        },
+        "verifies": [
+          "hatm.v1.crypto.SCALAR_PER_SESSION"
+        ]
+      },
+      {
+        "double_encrypted_ab_hex": "76a802c98f89ac7d388febc34dde39abc9c94658f064c78b73006fa7b0484a47",
+        "double_encrypted_ba_hex": "76a802c98f89ac7d388febc34dde39abc9c94658f064c78b73006fa7b0484a47",
+        "element": "d:832a10fffffffff:20:482136",
+        "encrypted_a_hex": "a6539b081e895ae5d79fe1b0816fe91890288bcf43746fa74784d707abd99e45",
+        "id": "crypto/commutativity",
+        "point_hex": "3e42f86fde36a8785fde7152b4bb38851ffd509e88a33af2109460b292c86b03",
+        "scalar_a_hex": "7a3c6282f02d37a05023b60d5428e6cc5961d4c31221937adae0b574e4d07205",
+        "scalar_b_hex": "c96df00be8c42e58f4e1d8f2726694899b090dffc7e136634fc67427b85daf0b",
+        "verifies": [
+          "hatm.v1.crypto.GROUP"
+        ],
+        "wire_double_encrypted_b64u": "p2tBiCSyVLtM8wAPO6NdYQ",
+        "wire_double_encrypted_hex": "a76b418824b254bb4cf3000f3ba35d61"
+      },
+      {
+        "expected_error": "ELEMENT_INVALID",
+        "id": "crypto/reject-identity",
+        "identity_b64u": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "identity_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+        "note": "A common library validation routine accepts the identity.",
+        "verifies": [
+          "hatm.v1.flow.VALIDATE"
+        ]
+      }
+    ],
+    "encoding": [
+      {
+        "dst": "HATM-PSI-v1.0:31bad0235353d93c",
+        "id": "encoding/params-digest",
+        "lines": [
+          "wire_version=1.0",
+          "h3_resolution=3",
+          "band_width_m=1000",
+          "band_datum=wgs84_ellipsoidal",
+          "alt_uncertainty_floor_m=150",
+          "horizon_s=3600",
+          "bucket_width_s=3600"
+        ],
+        "params_digest": "31bad0235353d93c",
+        "rendered_utf8_hex": "776972655f76657273696f6e3d312e300a68335f7265736f6c7574696f6e3d330a62616e645f77696474685f6d3d313030300a62616e645f646174756d3d77677338345f656c6c6970736f6964616c0a616c745f756e6365727461696e74795f666c6f6f725f6d3d3135300a686f72697a6f6e5f733d333630300a6275636b65745f77696474685f733d33363030",
+        "verifies": [
+          "hatm.v1.encoding.PARAMS_DIGEST"
+        ]
+      },
+      {
+        "id": "encoding/not-representable",
+        "note": "A party whose configured value cannot be rendered exactly by its row's encoding MUST refuse to start.",
+        "refused": [
+          {
+            "field": "band_width_m",
+            "reason": "not an integer; rendering it as 1219 would give two parties one params_digest and different bands",
+            "value": 1219.2
+          },
+          {
+            "field": "bucket_width_s",
+            "reason": "horizon_s (3600) is not a positive multiple of it",
+            "value": 7000
+          }
+        ],
+        "verifies": [
+          "hatm.v1.encoding.NOT_REPRESENTABLE"
+        ]
+      },
+      {
+        "canary": "k:alpha~bravo:5785633",
+        "declared": "d:832a10fffffffff:20:482136",
+        "id": "encoding/element-strings",
+        "note": "Every refused string is one an implementation might emit by accident: a missing or uppercase namespace, uppercase hex, a 16-character zero-padded index, a leading zero, a sign, a missing field, a canary in the declared shape, an unsorted pair.",
+        "parsed_canary": [
+          "k",
+          "alpha~bravo",
+          5785633
+        ],
+        "parsed_declared": [
+          "d",
+          "832a10fffffffff",
+          20,
+          482136
+        ],
+        "refused": [
+          "832a10fffffffff:20:482136",
+          "D:832a10fffffffff:20:482136",
+          "d:832A10FFFFFFFFF:20:482136",
+          "d:0832a10fffffffff:20:482136",
+          "d:832a10fffffffff:020:482136",
+          "d:832a10fffffffff:-1:482136",
+          "d:832a10fffffffff:20",
+          "k:832a10fffffffff:0:0",
+          "k:alpha:5785633",
+          "k:bravo~alpha:5785633"
+        ],
+        "verifies": [
+          "hatm.v1.encoding.ELEMENT"
+        ]
+      },
+      {
+        "band_width_m": 1000,
+        "cases": [
+          {
+            "band": 12,
+            "height_m": 12000.0
+          },
+          {
+            "band": 19,
+            "height_m": 19000.0
+          },
+          {
+            "band": 19,
+            "height_m": 19500.0
+          },
+          {
+            "band": 19,
+            "height_m": 19999.0
+          },
+          {
+            "band": 20,
+            "height_m": 20000.0
+          },
+          {
+            "band": 20,
+            "height_m": 20500.0
+          },
+          {
+            "band": 24,
+            "height_m": 24000.0
+          }
+        ],
+        "id": "encoding/band-index",
+        "note": "19,500 m is exactly half a band, where floor() gives 19 and round() gives 20; 19,999 m and 20,000 m are the two sides of the band-20 edge. An implementation that rounds, or that bands on a different datum, disagrees on one of these.",
+        "refused": {
+          "height_m": -106.0,
+          "reason": "band would be negative; \u00a73.1 gives the field no sign"
+        },
+        "verifies": [
+          "hatm.v1.spatial.HEIGHT_DATUM"
+        ]
+      },
+      {
+        "bucket_width_s": 3600,
+        "cases": [
+          {
+            "bucket": 482136,
+            "unix_time": 1735689900
+          },
+          {
+            "bucket": 482136,
+            "unix_time": 1735693199
+          },
+          {
+            "bucket": 482137,
+            "unix_time": 1735693200
+          },
+          {
+            "bucket": 482136,
+            "unix_time": 1735689600
+          },
+          {
+            "bucket": 482136,
+            "unix_time": 1735693199
+          },
+          {
+            "bucket": 482137,
+            "unix_time": 1735693200
+          }
+        ],
+        "id": "encoding/time-bucket",
+        "note": "Absolute: floor(t / bucket_width_s) on POSIX seconds, no cycle, no interval. 1735693200 is the first second of the next bucket.",
+        "verifies": [
+          "hatm.v1.encoding.TIME_BUCKET"
+        ]
+      },
+      {
+        "accepted": [
+          "alpha",
+          "bravo",
+          "op-3",
+          "a1b",
+          "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc"
+        ],
+        "id": "encoding/operator-id",
+        "note": "Refused rather than normalised: the identifier is a hash input in the canary and the send offset. pair_id sorts by code point.",
+        "pair_id": "alpha~bravo",
+        "refused": [
+          "Alpha",
+          "al",
+          "a_b",
+          "-ab",
+          "ab-",
+          "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc",
+          "al pha",
+          ""
+        ],
+        "verifies": [
+          "hatm.v1.flow.OPERATOR_ID"
+        ]
+      },
+      {
+        "cases": [
+          {
+            "element": "d:832a10fffffffff:20:482136",
+            "point": "3e42f86fde36a8785fde7152b4bb38851ffd509e88a33af2109460b292c86b03"
+          },
+          {
+            "element": "k:alpha~bravo:5785633",
+            "point": "926b099f37849bd576dea032ae33cf3993ea3465d577528fd8e1ad650e1d271d"
+          }
+        ],
+        "id": "encoding/hash-to-group",
+        "note": "Under this suite's DST, not the RFC's. RFC 9380 K.3 and RFC 9496 A pin the primitives; this pins their composition under \u00a73.2.",
+        "verifies": [
+          "hatm.v1.encoding.ELEMENT",
+          "hatm.v1.crypto.GROUP"
+        ]
+      }
+    ],
+    "errors": [
+      {
+        "id": "errors/table",
+        "note": "The core profile's 18 rows. The authorization extension adds four; see authz-vectors.json.",
+        "rows": [
+          {
+            "code": "MALFORMED_REQUEST",
+            "retryable": false,
+            "stage": 2,
+            "status": 400
+          },
+          {
+            "code": "ELEMENT_INVALID",
+            "retryable": false,
+            "stage": 9,
+            "status": 400
+          },
+          {
+            "code": "CYCLE_INVALID",
+            "retryable": false,
+            "stage": 7,
+            "status": 400
+          },
+          {
+            "code": "TIMESTAMP_INVALID",
+            "retryable": false,
+            "stage": 6,
+            "status": 400
+          },
+          {
+            "code": "DECLARATION_EMPTY",
+            "retryable": false,
+            "stage": 9,
+            "status": 400
+          },
+          {
+            "code": "DECLARATION_TOO_LARGE",
+            "retryable": false,
+            "stage": 9,
+            "status": 400
+          },
+          {
+            "code": "SIGNATURE_INVALID",
+            "retryable": false,
+            "stage": 1,
+            "status": 401
+          },
+          {
+            "code": "KEY_UNKNOWN",
+            "retryable": false,
+            "stage": 1,
+            "status": 401
+          },
+          {
+            "code": "SESSION_UNKNOWN",
+            "retryable": false,
+            "stage": 8,
+            "status": 404
+          },
+          {
+            "code": "ROLE_CONFLICT",
+            "retryable": false,
+            "stage": 8,
+            "status": 409
+          },
+          {
+            "code": "SESSION_DUPLICATE_ID",
+            "retryable": false,
+            "stage": 8,
+            "status": 409
+          },
+          {
+            "code": "SESSION_DUPLICATE_CYCLE",
+            "retryable": false,
+            "stage": 8,
+            "status": 409
+          },
+          {
+            "code": "SESSION_STATE_INVALID",
+            "retryable": false,
+            "stage": 8,
+            "status": 409
+          },
+          {
+            "code": "SESSION_EXPIRED",
+            "retryable": false,
+            "stage": 8,
+            "status": 410
+          },
+          {
+            "code": "UNSUPPORTED_VERSION",
+            "retryable": false,
+            "stage": 4,
+            "status": 426
+          },
+          {
+            "code": "RATE_LIMITED",
+            "retryable": true,
+            "stage": 5,
+            "status": 429
+          },
+          {
+            "code": "INTERNAL_ERROR",
+            "retryable": true,
+            "stage": null,
+            "status": 500
+          },
+          {
+            "code": "DECLARATION_UNAVAILABLE",
+            "retryable": true,
+            "stage": 10,
+            "status": 503
+          }
+        ],
+        "verifies": [
+          "hatm.v1.api.ERROR_TABLE"
+        ]
+      },
+      {
+        "id": "errors/evaluation-order",
+        "model_cases": [
+          {
+            "conditions": [
+              "MALFORMED_REQUEST",
+              "SIGNATURE_INVALID"
+            ],
+            "expected": "SIGNATURE_INVALID",
+            "how": "errors.first_failing() model",
+            "why": "transport auth precedes parse"
+          },
+          {
+            "conditions": [
+              "UNSUPPORTED_VERSION",
+              "TIMESTAMP_INVALID"
+            ],
+            "expected": "UNSUPPORTED_VERSION",
+            "how": "errors.first_failing() model",
+            "why": "version precedes freshness"
+          },
+          {
+            "conditions": [
+              "TIMESTAMP_INVALID",
+              "CYCLE_INVALID"
+            ],
+            "expected": "TIMESTAMP_INVALID",
+            "how": "errors.first_failing() model",
+            "why": "freshness precedes cycle"
+          },
+          {
+            "conditions": [
+              "ELEMENT_INVALID",
+              "SESSION_UNKNOWN"
+            ],
+            "expected": "SESSION_UNKNOWN",
+            "how": "errors.first_failing() model",
+            "why": "session precedes content"
+          },
+          {
+            "conditions": [
+              "DECLARATION_UNAVAILABLE",
+              "SESSION_DUPLICATE_CYCLE"
+            ],
+            "expected": "SESSION_DUPLICATE_CYCLE",
+            "how": "errors.first_failing() model",
+            "why": "capacity is last"
+          }
+        ],
+        "note": "Cases a one-vector-per-row suite cannot reach: two conditions true at once, where the order picks between them. `model_cases` are computed by errors.first_failing(); `real_cases` by running the composed reference. Both are published, and the generator refuses to emit them if they disagree.",
+        "real_cases": [
+          {
+            "conditions": [
+              "SESSION_DUPLICATE_ID",
+              "SESSION_DUPLICATE_CYCLE"
+            ],
+            "expected": "SESSION_DUPLICATE_ID",
+            "how": "real execution via Party.respond()",
+            "why": "stage 8's sub-order is role -> session identity -> session state; a replay is caught as a duplicate id before its duplicate cycle is ever considered"
+          },
+          {
+            "conditions": [
+              "DECLARATION_TOO_LARGE",
+              "ELEMENT_INVALID"
+            ],
+            "expected": "DECLARATION_TOO_LARGE",
+            "how": "real execution via Party.respond()",
+            "why": "size is decided before content is examined (\u00a77.6): the array's length is checked before any element is decoded"
+          },
+          {
+            "conditions": [
+              "SESSION_DUPLICATE_CYCLE",
+              "DECLARATION_UNAVAILABLE"
+            ],
+            "expected": "SESSION_DUPLICATE_CYCLE",
+            "how": "real execution via Party.respond()",
+            "why": "capacity (503, retryable) is stage 10 and session (409) is stage 8, so a claimed cycle is refused as claimed even when the receiver could not serve a declaration either"
+          },
+          {
+            "conditions": [
+              "MALFORMED_REQUEST",
+              "UNSUPPORTED_VERSION"
+            ],
+            "expected": "MALFORMED_REQUEST",
+            "how": "real composed execution via MockPeer.handle()",
+            "why": "a missing required field is a parse failure (stage 2) and is answered before the version (stage 4) is even read; a receiver that indexed the field later and crashed would answer 500, retryable, for a request that can never succeed"
+          },
+          {
+            "conditions": [
+              "MALFORMED_REQUEST",
+              "UNSUPPORTED_VERSION"
+            ],
+            "expected": "MALFORMED_REQUEST",
+            "how": "real composed execution via MockPeer.handle(), `timestamp` = not-a-date",
+            "why": "a timestamp that does not parse is a stage-2 syntax failure, not a stage-6 freshness failure; it is answered before the version is read"
+          },
+          {
+            "conditions": [
+              "UNSUPPORTED_VERSION",
+              "TIMESTAMP_INVALID"
+            ],
+            "expected": "UNSUPPORTED_VERSION",
+            "how": "real composed execution via MockPeer.handle()",
+            "why": "version is stage 4 and freshness is stage 6; a transport/protocol split that checks freshness first answers the wrong code"
+          }
+        ],
+        "verifies": [
+          "hatm.v1.api.EVAL_ORDER"
+        ]
+      },
+      {
+        "example": {
+          "error": {
+            "code": "CYCLE_INVALID",
+            "message": "cycle 5785631 is two behind mine",
+            "retryable": false
+          }
+        },
+        "id": "errors/envelope",
+        "refused": {
+          "message": "CYCLE_INVALID",
+          "reason": "a message restating its code carries no information"
+        },
+        "verifies": [
+          "hatm.v1.api.ERROR_ENVELOPE"
+        ]
+      },
+      {
+        "cells_per_craft": [
+          {
+            "cells": 1.0,
+            "reach_km": 0
+          },
+          {
+            "cells": 2.63,
+            "reach_km": 40
+          },
+          {
+            "cells": 3.72,
+            "reach_km": 60
+          },
+          {
+            "cells": 7.08,
+            "reach_km": 108
+          },
+          {
+            "cells": 12.1,
+            "reach_km": 162
+          }
+        ],
+        "guidance": [
+          {
+            "bands": 2,
+            "buckets": 2,
+            "budget": 16,
+            "cells_per_craft": 4,
+            "fleet_size": 1,
+            "phase_surplus": 0,
+            "suggested_cap": 21
+          },
+          {
+            "bands": 3,
+            "buckets": 2,
+            "budget": 112,
+            "cells_per_craft": 4,
+            "fleet_size": 2,
+            "phase_surplus": 64,
+            "suggested_cap": 141
+          },
+          {
+            "bands": 2,
+            "buckets": 2,
+            "budget": 148,
+            "cells_per_craft": 3.7,
+            "fleet_size": 10,
+            "phase_surplus": 0,
+            "suggested_cap": 186
+          },
+          {
+            "bands": 2,
+            "buckets": 2,
+            "budget": 10360,
+            "cells_per_craft": 3.7,
+            "fleet_size": 700,
+            "phase_surplus": 0,
+            "suggested_cap": 12951
+          }
+        ],
+        "id": "errors/cap-published",
+        "note": "The cap is the party's published number, judged by its sponsors; the guidance is the yardstick they hold up, not a rule a validator enforces.",
+        "rule": "count + 1 <= cap before the canary is appended; a receiver refuses a longer array DECLARATION_TOO_LARGE; the cap is the sender's published row",
+        "verifies": [
+          "hatm.v1.size.CAP_PUBLISHED"
+        ]
+      },
+      {
+        "accepted": true,
+        "id": "errors/unknown-field-ignored",
+        "note": "A receiver MUST ignore unknown top-level body fields, so a profile's fields can be present without effect for a peer that has not activated it.",
+        "request_extra_field": "x-future-field",
+        "verifies": [
+          "hatm.v1.api.EXTENSIONS"
+        ]
+      },
+      {
+        "also": [
+          {
+            "conditions": "a validly-signed JSON object with the required `elements` field absent",
+            "response": {
+              "error": {
+                "code": "MALFORMED_REQUEST",
+                "message": "missing field 'elements'",
+                "retryable": false
+              }
+            },
+            "triggered": true
+          },
+          {
+            "conditions": "a body whose `sender` names bravo, signed with alpha's key (api.SENDER_BOUND)",
+            "response": {
+              "error": {
+                "code": "MALFORMED_REQUEST",
+                "message": "sender 'bravo' is not the operator bound to the signing key ('alpha') [hatm.v1.api.SENDER_BOUND]",
+                "retryable": false
+              }
+            },
+            "triggered": true
+          },
+          {
+            "conditions": "a `timestamp` that is not an RFC 3339 date-time (syntax is stage 2; only the window is stage 6)",
+            "response": {
+              "error": {
+                "code": "MALFORMED_REQUEST",
+                "message": "not an RFC 3339 date-time: 'not-a-date'",
+                "retryable": false
+              }
+            },
+            "triggered": true
+          },
+          {
+            "conditions": "a `session_id` that is not a canonical UUIDv4",
+            "response": {
+              "error": {
+                "code": "MALFORMED_REQUEST",
+                "message": "session_id is not a canonical lowercase UUIDv4",
+                "retryable": false
+              }
+            },
+            "triggered": true
+          }
+        ],
+        "cause": "Invalid JSON, missing field, bad base64",
+        "code": "MALFORMED_REQUEST",
+        "conditions": "a validly-signed request body that does not parse as a JSON object",
+        "id": "errors/vector-MALFORMED_REQUEST",
+        "response": {
+          "error": {
+            "code": "MALFORMED_REQUEST",
+            "message": "body is not a JSON object",
+            "retryable": false
+          }
+        },
+        "retryable": false,
+        "stage": 2,
+        "status": 400,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.api.ERROR_TABLE",
+          "hatm.v1.test.VECTORS",
+          "hatm.v1.api.SENDER_BOUND"
+        ]
+      },
+      {
+        "also": [
+          {
+            "conditions": "an elements array carrying the same value twice (flow.DECLARATION_IS_A_SET, seen from the receiver)",
+            "response": {
+              "error": {
+                "code": "ELEMENT_INVALID",
+                "message": "the array contains the same element twice; a declaration is a set",
+                "retryable": false
+              }
+            },
+            "triggered": true
+          }
+        ],
+        "cause": "Well-formed base64, invalid group encoding",
+        "code": "ELEMENT_INVALID",
+        "conditions": "an elements array whose first entry is the group identity",
+        "id": "errors/vector-ELEMENT_INVALID",
+        "response": {
+          "error": {
+            "code": "ELEMENT_INVALID",
+            "message": "element 0: refusing the identity element [hatm.v1.flow.VALIDATE]",
+            "retryable": false
+          }
+        },
+        "retryable": false,
+        "stage": 9,
+        "status": 400,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.api.ERROR_TABLE",
+          "hatm.v1.test.VECTORS",
+          "hatm.v1.flow.VALIDATE"
+        ]
+      },
+      {
+        "cause": "Cycle is not current or immediately preceding",
+        "code": "CYCLE_INVALID",
+        "conditions": "`cycle` far behind the receiver's current cycle",
+        "id": "errors/vector-CYCLE_INVALID",
+        "response": {
+          "error": {
+            "code": "CYCLE_INVALID",
+            "message": "cycle 5785583 is neither 5785633 nor 5785632",
+            "retryable": false
+          }
+        },
+        "retryable": false,
+        "stage": 7,
+        "status": 400,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.api.ERROR_TABLE",
+          "hatm.v1.test.VECTORS",
+          "hatm.v1.api.CYCLE_WINDOW"
+        ]
+      },
+      {
+        "cause": "Timestamp outside the freshness window",
+        "code": "TIMESTAMP_INVALID",
+        "conditions": "`timestamp` an hour outside the \u00b160s freshness window",
+        "id": "errors/vector-TIMESTAMP_INVALID",
+        "response": {
+          "error": {
+            "code": "TIMESTAMP_INVALID",
+            "message": "your timestamp is 3600s from my clock",
+            "retryable": false
+          }
+        },
+        "retryable": false,
+        "stage": 6,
+        "status": 400,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.api.ERROR_TABLE",
+          "hatm.v1.test.VECTORS"
+        ]
+      },
+      {
+        "cause": "Zero elements \u2014 always an error (\u00a75)",
+        "code": "DECLARATION_EMPTY",
+        "conditions": "an initiate request whose elements array is empty",
+        "id": "errors/vector-DECLARATION_EMPTY",
+        "response": {
+          "error": {
+            "code": "DECLARATION_EMPTY",
+            "message": "an empty declaration is always an error (\u00a75)",
+            "retryable": false
+          }
+        },
+        "retryable": false,
+        "stage": 9,
+        "status": 400,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.api.ERROR_TABLE",
+          "hatm.v1.test.VECTORS"
+        ]
+      },
+      {
+        "cause": "Above the annex cap",
+        "code": "DECLARATION_TOO_LARGE",
+        "conditions": "an elements array one longer than the sender's published cap",
+        "id": "errors/vector-DECLARATION_TOO_LARGE",
+        "response": {
+          "error": {
+            "code": "DECLARATION_TOO_LARGE",
+            "message": "4 elements is above the 3 recorded for bravo",
+            "retryable": false
+          }
+        },
+        "retryable": false,
+        "stage": 9,
+        "status": 400,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.api.ERROR_TABLE",
+          "hatm.v1.test.VECTORS",
+          "hatm.v1.size.NO_TRUNCATION",
+          "hatm.v1.size.CAP_PUBLISHED"
+        ]
+      },
+      {
+        "cause": "Message signature fails verification (\u00a78)",
+        "code": "SIGNATURE_INVALID",
+        "conditions": "no Signature-Input/Signature headers on the request",
+        "id": "errors/vector-SIGNATURE_INVALID",
+        "response": {
+          "error": {
+            "code": "SIGNATURE_INVALID",
+            "message": "no RFC 9421 signature on the request",
+            "retryable": false
+          }
+        },
+        "retryable": false,
+        "stage": 1,
+        "status": 401,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.api.ERROR_TABLE",
+          "hatm.v1.test.VECTORS",
+          "hatm.v1.auth.VERIFY"
+        ]
+      },
+      {
+        "cause": "`keyid` not among the peer's pinned keys",
+        "code": "KEY_UNKNOWN",
+        "conditions": "a validly-formed signature under a keyid the receiver has not pinned",
+        "id": "errors/vector-KEY_UNKNOWN",
+        "response": {
+          "error": {
+            "code": "KEY_UNKNOWN",
+            "message": "keyid 'mJd3vSaHMeCkJdbijn7ZvkoA03mOfCHUl5ms5cz5wps' is not among this peer's pinned keys",
+            "retryable": false
+          }
+        },
+        "retryable": false,
+        "stage": 1,
+        "status": 401,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.api.ERROR_TABLE",
+          "hatm.v1.test.VECTORS",
+          "hatm.v1.auth.VERIFY"
+        ]
+      },
+      {
+        "cause": "No such session",
+        "code": "SESSION_UNKNOWN",
+        "conditions": "a well-formed session_id this party never created",
+        "id": "errors/vector-SESSION_UNKNOWN",
+        "response": {
+          "error": {
+            "code": "SESSION_UNKNOWN",
+            "message": "no session '33333333-3333-4333-8333-000000000001' here",
+            "retryable": false
+          }
+        },
+        "retryable": false,
+        "stage": 8,
+        "status": 404,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.api.ERROR_TABLE",
+          "hatm.v1.test.VECTORS"
+        ]
+      },
+      {
+        "cause": "Receiver is the designated initiator this cycle",
+        "code": "ROLE_CONFLICT",
+        "conditions": "alpha calls initiate() for cycle 5785633, whose designated initiator (the \u00a76.2 parity rule) is bravo",
+        "id": "errors/vector-ROLE_CONFLICT",
+        "response": {
+          "error": {
+            "code": "ROLE_CONFLICT",
+            "message": "bravo is the designated initiator for cycle 5785633",
+            "retryable": false
+          }
+        },
+        "retryable": false,
+        "stage": 8,
+        "status": 409,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.api.ERROR_TABLE",
+          "hatm.v1.test.VECTORS",
+          "hatm.v1.flow.INITIATOR"
+        ]
+      },
+      {
+        "cause": "`session_id` already used",
+        "code": "SESSION_DUPLICATE_ID",
+        "conditions": "the identical /psi/initiate request replayed",
+        "id": "errors/vector-SESSION_DUPLICATE_ID",
+        "response": {
+          "error": {
+            "code": "SESSION_DUPLICATE_ID",
+            "message": "that session_id is in use",
+            "retryable": false
+          }
+        },
+        "retryable": false,
+        "stage": 8,
+        "status": 409,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.api.ERROR_TABLE",
+          "hatm.v1.test.VECTORS",
+          "hatm.v1.flow.ONE_SESSION"
+        ]
+      },
+      {
+        "cause": "This pair and cycle already has a session",
+        "code": "SESSION_DUPLICATE_CYCLE",
+        "conditions": "a second /psi/initiate for the same (pair, cycle) under a fresh session_id",
+        "id": "errors/vector-SESSION_DUPLICATE_CYCLE",
+        "response": {
+          "error": {
+            "code": "SESSION_DUPLICATE_CYCLE",
+            "message": "alpha~bravo already has a session for 5785633",
+            "retryable": false
+          }
+        },
+        "retryable": false,
+        "stage": 8,
+        "status": 409,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.api.ERROR_TABLE",
+          "hatm.v1.test.VECTORS",
+          "hatm.v1.flow.ONE_SESSION"
+        ]
+      },
+      {
+        "also": [
+          {
+            "conditions": "a /psi/complete whose `cycle` is not the session's (api.REQUEST_CYCLE_GOVERNS)",
+            "response": {
+              "error": {
+                "code": "SESSION_STATE_INVALID",
+                "message": "cycle 5785632 is not this session's (5785633)",
+                "retryable": false
+              }
+            },
+            "triggered": true
+          }
+        ],
+        "cause": "Request out of sequence for the session, or its `cycle` or `sender` does not fit it",
+        "code": "SESSION_STATE_INVALID",
+        "conditions": "/psi/complete's own session, finish()ed by the party that initiated it",
+        "id": "errors/vector-SESSION_STATE_INVALID",
+        "response": {
+          "error": {
+            "code": "SESSION_STATE_INVALID",
+            "message": "this session was initiated by me",
+            "retryable": false
+          }
+        },
+        "retryable": false,
+        "stage": 8,
+        "status": 409,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.api.ERROR_TABLE",
+          "hatm.v1.test.VECTORS",
+          "hatm.v1.api.COMPLETE_SENDER"
+        ]
+      },
+      {
+        "cause": "Session existed and has expired",
+        "code": "SESSION_EXPIRED",
+        "conditions": "a session referenced 700s after creation, past the 600s \u00a79 validity window",
+        "id": "errors/vector-SESSION_EXPIRED",
+        "response": {
+          "error": {
+            "code": "SESSION_EXPIRED",
+            "message": "session 00000000-0000-4000-8000-0000000e0001 expired at 2025-01-01T00:15:00Z",
+            "retryable": false
+          }
+        },
+        "retryable": false,
+        "stage": 8,
+        "status": 410,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.api.ERROR_TABLE",
+          "hatm.v1.test.VECTORS",
+          "hatm.v1.session.STATE"
+        ]
+      },
+      {
+        "cause": "`wire_version` not supported",
+        "code": "UNSUPPORTED_VERSION",
+        "conditions": "`wire_version` the receiver does not speak",
+        "id": "errors/vector-UNSUPPORTED_VERSION",
+        "response": {
+          "error": {
+            "code": "UNSUPPORTED_VERSION",
+            "message": "I speak 1.0, you sent '9.9'",
+            "retryable": false
+          }
+        },
+        "retryable": false,
+        "stage": 4,
+        "status": 426,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.api.ERROR_TABLE",
+          "hatm.v1.test.VECTORS"
+        ]
+      },
+      {
+        "cause": "Annex rate limit exceeded (`Retry-After` mandatory)",
+        "code": "RATE_LIMITED",
+        "conditions": "a second request from the same pair inside one minute, against an annex limit of 1 request per minute",
+        "id": "errors/vector-RATE_LIMITED",
+        "response": {
+          "error": {
+            "code": "RATE_LIMITED",
+            "message": "2 requests this minute is above 1",
+            "retryable": true
+          }
+        },
+        "retryable": true,
+        "stage": 5,
+        "status": 429,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.api.ERROR_TABLE",
+          "hatm.v1.test.VECTORS",
+          "hatm.v1.api.RATE_LIMIT"
+        ]
+      },
+      {
+        "cause": "Receiver fault, unspecified",
+        "code": "INTERNAL_ERROR",
+        "conditions": "a well-formed, validly-signed request to a receiver whose exchange core is unavailable (simulated by detaching it): the adapter answers 500 without leaking a stack trace",
+        "id": "errors/vector-INTERNAL_ERROR",
+        "response": {
+          "error": {
+            "code": "INTERNAL_ERROR",
+            "message": "AttributeError",
+            "retryable": true
+          }
+        },
+        "retryable": true,
+        "stage": null,
+        "status": 500,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.api.ERROR_TABLE",
+          "hatm.v1.test.VECTORS"
+        ]
+      },
+      {
+        "cause": "Receiver cannot serve a declaration *yet*",
+        "code": "DECLARATION_UNAVAILABLE",
+        "conditions": "a responder whose craft inventory has not reported this cycle (size.INGEST_ATTESTED): it answers 503 rather than declaring what it can",
+        "id": "errors/vector-DECLARATION_UNAVAILABLE",
+        "response": {
+          "error": {
+            "code": "DECLARATION_UNAVAILABLE",
+            "message": "my fleet ingest has not reported this cycle; I cannot say what I am flying",
+            "retryable": true
+          }
+        },
+        "retryable": true,
+        "stage": 10,
+        "status": 503,
+        "triggered": true,
+        "verifies": [
+          "hatm.v1.api.ERROR_TABLE",
+          "hatm.v1.test.VECTORS",
+          "hatm.v1.size.INGEST_ATTESTED"
+        ]
+      }
+    ],
+    "exchange": [
+      {
+        "cycle": 5785633,
+        "id": "exchange/full-worked-exchange",
+        "initiator": "bravo",
+        "initiator_craft": [
+          [
+            "832a10fffffffff",
+            20500.0
+          ]
+        ],
+        "initiator_declaration_natural_order": [
+          "d:832a10fffffffff:20:482136",
+          "d:832a10fffffffff:20:482137",
+          "k:alpha~bravo:5785633"
+        ],
+        "initiator_record": {
+          "canaries_only": false,
+          "canary_ok": true,
+          "counts": [
+            3,
+            3
+          ],
+          "cycle": 5785633,
+          "local_cause": null,
+          "matched": [
+            "d:832a10fffffffff:20:482136",
+            "d:832a10fffffffff:20:482137"
+          ],
+          "outcome": "OK",
+          "own_declaration": [
+            "d:832a10fffffffff:20:482136",
+            "d:832a10fffffffff:20:482137",
+            "k:alpha~bravo:5785633"
+          ],
+          "pair_id": "alpha~bravo",
+          "role": "initiator"
+        },
+        "initiator_scalar_hex": "c96df00be8c42e58f4e1d8f2726694899b090dffc7e136634fc67427b85daf0b",
+        "initiator_sent_order_indices": [
+          0,
+          2,
+          1
+        ],
+        "interval_s": 300,
+        "note": "All four steps and both sides' final records for one planted, genuine match plus the canary. The scalars are the injected ones of crypto/scalars: alpha's for alpha, bravo's for bravo. The initiator's craft also occupies a second cell the responder does not, so the intersection is the shared cell's elements (one per bucket of the window) plus the canary. ARRAY ORDER: each party's array is its declaration shuffled (flow.SHUFFLE); only the multiset of values is normative, and an implementation comparing its own round-1 bytes to this vector must compare as sets. The permutations this reference applied are published so the bytes can still be reproduced exactly: it sorts by SHA-256(cycle_decimal || ':' || element_string); a deployment uses a real shuffle.",
+        "now": 1735689900,
+        "planted_craft": {
+          "cell": "832a10fffffffff",
+          "height_m": 20500.0
+        },
+        "responder": "alpha",
+        "responder_craft": [
+          [
+            "832a10fffffffff",
+            20500.0
+          ],
+          [
+            "832a11fffffffff",
+            20500.0
+          ]
+        ],
+        "responder_declaration_natural_order": [
+          "d:832a10fffffffff:20:482136",
+          "d:832a10fffffffff:20:482137",
+          "d:832a11fffffffff:20:482136",
+          "d:832a11fffffffff:20:482137",
+          "k:alpha~bravo:5785633"
+        ],
+        "responder_record": {
+          "canaries_only": false,
+          "canary_ok": true,
+          "counts": [
+            3,
+            3
+          ],
+          "cycle": 5785633,
+          "local_cause": null,
+          "matched": [
+            "d:832a10fffffffff:20:482136",
+            "d:832a10fffffffff:20:482137"
+          ],
+          "outcome": "OK",
+          "own_declaration": [
+            "d:832a10fffffffff:20:482136",
+            "d:832a10fffffffff:20:482137",
+            "d:832a11fffffffff:20:482136",
+            "d:832a11fffffffff:20:482137",
+            "k:alpha~bravo:5785633"
+          ],
+          "pair_id": "alpha~bravo",
+          "role": "responder"
+        },
+        "responder_scalar_hex": "7a3c6282f02d37a05023b60d5428e6cc5961d4c31221937adae0b574e4d07205",
+        "responder_sent_order_indices": [
+          0,
+          3,
+          2,
+          4,
+          1
+        ],
+        "shuffle_rule": "sorted by SHA-256(f'{cycle}:{element}') -- this reference only",
+        "step1_initiate_request": {
+          "cycle": 5785633,
+          "elements": [
+            "QhPrD3BTiSPDbhEhd-Wu8V9gH-7RW4vVJlL8cw5uiiU",
+            "IFbZ8TsVHzB09D3bqjds6_wqmJ7UKCZ7LzZtKWytwFk",
+            "aiNyd-D1tnPk5Vs_e2WgIwBwxfrelwso4ICnYqliMQQ"
+          ],
+          "sender": "bravo",
+          "session_id": "00000000-0000-4000-8000-0000000a0001",
+          "timestamp": "2025-01-01T00:05:00Z",
+          "wire_version": "1.0"
+        },
+        "step2_respond_response": {
+          "elements": [
+            "plObCB6JWuXXn-GwgW_pGJAoi89DdG-nR4TXB6vZnkU",
+            "AJfhF9usPY6PcILKmVgo_rZQuuwIVXvA75jZP1B-CCM",
+            "2MLUoXDNmI25rcu_k23s-PBl6rauNTMvoyaxgtOGlW0",
+            "iI8B6SejrTCeyTL-JfuyCkd_mXJ4dSxMF8kWKOPwrkA",
+            "eN8nZqhEzkwwiK2D1STSgj5Z_KmjILrw4Jo9z-WFKxU"
+          ],
+          "initiator_elements_double_encrypted": [
+            "p2tBiCSyVLtM8wAPO6NdYQ",
+            "GVyja7hxZ3qaE3wClC58FA",
+            "bhj8FoQM0GcXZgEUkmMcNw"
+          ],
+          "responder": "alpha",
+          "session_id": "00000000-0000-4000-8000-0000000a0001",
+          "wire_version": "1.0"
+        },
+        "step3_complete_request": {
+          "cycle": 5785633,
+          "intersections_found": 3,
+          "responder_elements_double_encrypted": [
+            "p2tBiCSyVLtM8wAPO6NdYQ",
+            "qPYAK6uguKjRwkjrtzrfxg",
+            "TrvDTtmjldkItznn98UPAQ",
+            "GVyja7hxZ3qaE3wClC58FA",
+            "bhj8FoQM0GcXZgEUkmMcNw"
+          ],
+          "sender": "bravo",
+          "session_id": "00000000-0000-4000-8000-0000000a0001",
+          "timestamp": "2025-01-01T00:05:00Z",
+          "wire_version": "1.0"
+        },
+        "step4_finish_response": {
+          "intersections_found": 3,
+          "session_id": "00000000-0000-4000-8000-0000000a0001",
+          "wire_version": "1.0"
+        },
+        "verifies": [
+          "hatm.v1.flow.SHUFFLE",
+          "hatm.v1.flow.ORDER_PRESERVED",
+          "hatm.v1.flow.CROSS_CHECK",
+          "hatm.v1.flow.DECLARATION_IS_A_SET",
+          "hatm.v1.canary.CELL",
+          "hatm.v1.canary.VERIFY",
+          "hatm.v1.canary.FAIL_CLOSED",
+          "hatm.v1.canary.NOT_A_MATCH",
+          "hatm.v1.api.REQUEST_CYCLE_GOVERNS",
+          "hatm.v1.fail.UNKNOWN_FLOOR"
+        ]
+      },
+      {
+        "count_with_correct_order": 1,
+        "count_with_reordered_array": 1,
+        "cycle": 5785633,
+        "id": "exchange/ordering-preserved",
+        "initiator_own_order": [
+          "d:832a10fffffffff:20:482136",
+          "d:832a11fffffffff:20:482136"
+        ],
+        "matched_with_correct_order": [
+          "d:832a11fffffffff:20:482136"
+        ],
+        "matched_with_reordered_array": [
+          "d:832a10fffffffff:20:482136"
+        ],
+        "note": "Returning the array in received order attributes the match to e2, which is what was actually shared; returning the identical set of values reversed leaves the count unchanged (1) but attributes the match to e1, which was never shared.",
+        "pair_id": "alpha~bravo",
+        "responder_returns_in_received_order": [
+          "p2tBiCSyVLtM8wAPO6NdYQ",
+          "TrvDTtmjldkItznn98UPAQ"
+        ],
+        "responder_returns_reordered": [
+          "TrvDTtmjldkItznn98UPAQ",
+          "p2tBiCSyVLtM8wAPO6NdYQ"
+        ],
+        "scalar_a_hex": "7a3c6282f02d37a05023b60d5428e6cc5961d4c31221937adae0b574e4d07205",
+        "scalar_b_hex": "c96df00be8c42e58f4e1d8f2726694899b090dffc7e136634fc67427b85daf0b",
+        "verifies": [
+          "hatm.v1.flow.ORDER_PRESERVED"
+        ]
+      },
+      {
+        "first_complete_request": {
+          "cycle": 5785633,
+          "intersections_found": 3,
+          "responder_elements_double_encrypted": [
+            "p2tBiCSyVLtM8wAPO6NdYQ",
+            "qPYAK6uguKjRwkjrtzrfxg",
+            "TrvDTtmjldkItznn98UPAQ",
+            "GVyja7hxZ3qaE3wClC58FA",
+            "bhj8FoQM0GcXZgEUkmMcNw"
+          ],
+          "sender": "bravo",
+          "session_id": "00000000-0000-4000-8000-0000000a0002",
+          "timestamp": "2025-01-01T00:05:00Z",
+          "wire_version": "1.0"
+        },
+        "first_response": {
+          "intersections_found": 3,
+          "session_id": "00000000-0000-4000-8000-0000000a0002",
+          "wire_version": "1.0"
+        },
+        "id": "exchange/idempotent-retry-refreshed-envelope",
+        "note": "A retry with a refreshed envelope (here, a later timestamp) but the same session_id and the same array MUST return the original result, not a recomputation.",
+        "responses_identical": true,
+        "retried_complete_request": {
+          "cycle": 5785633,
+          "intersections_found": 3,
+          "responder_elements_double_encrypted": [
+            "p2tBiCSyVLtM8wAPO6NdYQ",
+            "qPYAK6uguKjRwkjrtzrfxg",
+            "TrvDTtmjldkItznn98UPAQ",
+            "GVyja7hxZ3qaE3wClC58FA",
+            "bhj8FoQM0GcXZgEUkmMcNw"
+          ],
+          "sender": "bravo",
+          "session_id": "00000000-0000-4000-8000-0000000a0002",
+          "timestamp": "2025-01-01T00:06:30Z",
+          "wire_version": "1.0"
+        },
+        "retried_response": {
+          "intersections_found": 3,
+          "session_id": "00000000-0000-4000-8000-0000000a0002",
+          "wire_version": "1.0"
+        },
+        "verifies": [
+          "hatm.v1.flow.IDEMPOTENT_COMPLETE",
+          "hatm.v1.flow.RETRY"
+        ]
+      },
+      {
+        "altered_complete_request": {
+          "cycle": 5785633,
+          "intersections_found": 3,
+          "responder_elements_double_encrypted": [
+            "bhj8FoQM0GcXZgEUkmMcNw",
+            "GVyja7hxZ3qaE3wClC58FA",
+            "TrvDTtmjldkItznn98UPAQ",
+            "qPYAK6uguKjRwkjrtzrfxg",
+            "p2tBiCSyVLtM8wAPO6NdYQ"
+          ],
+          "sender": "bravo",
+          "session_id": "00000000-0000-4000-8000-0000000a0002",
+          "timestamp": "2025-01-01T00:05:00Z",
+          "wire_version": "1.0"
+        },
+        "expected_error": "SESSION_STATE_INVALID",
+        "first_complete_request": {
+          "cycle": 5785633,
+          "intersections_found": 3,
+          "responder_elements_double_encrypted": [
+            "p2tBiCSyVLtM8wAPO6NdYQ",
+            "qPYAK6uguKjRwkjrtzrfxg",
+            "TrvDTtmjldkItznn98UPAQ",
+            "GVyja7hxZ3qaE3wClC58FA",
+            "bhj8FoQM0GcXZgEUkmMcNw"
+          ],
+          "sender": "bravo",
+          "session_id": "00000000-0000-4000-8000-0000000a0002",
+          "timestamp": "2025-01-01T00:05:00Z",
+          "wire_version": "1.0"
+        },
+        "id": "exchange/idempotent-retry-altered-array",
+        "note": "A retry naming the same session_id but a different array MUST be refused SESSION_STATE_INVALID -- the fingerprint is exactly that pair.",
+        "response": {
+          "error": {
+            "code": "SESSION_STATE_INVALID",
+            "message": "a different array for this session",
+            "retryable": false
+          }
+        },
+        "verifies": [
+          "hatm.v1.flow.IDEMPOTENT_COMPLETE"
+        ]
+      },
+      {
+        "expected_error": "MALFORMED_REQUEST",
+        "id": "exchange/array-length-mismatch",
+        "initiator_record_outcome": "FAILED",
+        "note": "A returned array whose length differs from the array the receiver sent MUST be refused MALFORMED_REQUEST before any comparison.",
+        "response": {
+          "error": {
+            "code": "MALFORMED_REQUEST",
+            "message": "they returned 2 elements for the 3 I sent; ordering cannot be relied on",
+            "retryable": false
+          }
+        },
+        "returned_count": 2,
+        "sent_count": 3,
+        "verifies": [
+          "hatm.v1.flow.ARRAY_LENGTH"
+        ]
+      },
+      {
+        "complete_request_with_inflated_count": {
+          "cycle": 5785633,
+          "intersections_found": 4,
+          "responder_elements_double_encrypted": [
+            "p2tBiCSyVLtM8wAPO6NdYQ",
+            "qPYAK6uguKjRwkjrtzrfxg",
+            "TrvDTtmjldkItznn98UPAQ",
+            "GVyja7hxZ3qaE3wClC58FA",
+            "bhj8FoQM0GcXZgEUkmMcNw"
+          ],
+          "sender": "bravo",
+          "session_id": "00000000-0000-4000-8000-0000000a0004",
+          "timestamp": "2025-01-01T00:05:00Z",
+          "wire_version": "1.0"
+        },
+        "id": "exchange/count-mismatch",
+        "initiator_record_outcome": "FAILED_INCONSISTENT",
+        "note": "The initiator's /psi/complete claims one more match than the responder computed. The responder MUST answer 200 with its OWN intersections_found, not an error; the verdict is terminal, so a second /psi/complete carrying the agreeing count is still refused SESSION_STATE_INVALID. The initiator, told a count that differs from its own, records the same verdict.",
+        "responder_answers_with_its_own_count": {
+          "intersections_found": 3,
+          "session_id": "00000000-0000-4000-8000-0000000a0004",
+          "wire_version": "1.0"
+        },
+        "responder_record_local_cause": "count mismatch",
+        "responder_record_outcome": "FAILED_INCONSISTENT",
+        "retry_is_still_refused": {
+          "error": {
+            "code": "SESSION_STATE_INVALID",
+            "message": "this session already recorded FAILED_INCONSISTENT; it is terminal",
+            "retryable": false
+          }
+        },
+        "retry_with_the_original_agreeing_count": {
+          "cycle": 5785633,
+          "intersections_found": 3,
+          "responder_elements_double_encrypted": [
+            "p2tBiCSyVLtM8wAPO6NdYQ",
+            "qPYAK6uguKjRwkjrtzrfxg",
+            "TrvDTtmjldkItznn98UPAQ",
+            "GVyja7hxZ3qaE3wClC58FA",
+            "bhj8FoQM0GcXZgEUkmMcNw"
+          ],
+          "sender": "bravo",
+          "session_id": "00000000-0000-4000-8000-0000000a0004",
+          "timestamp": "2025-01-01T00:05:00Z",
+          "wire_version": "1.0"
+        },
+        "verifies": [
+          "hatm.v1.flow.CROSS_CHECK"
+        ]
+      }
+    ],
+    "health": [
+      {
+        "example": {
+          "build_id": "reference",
+          "declaration_ready": true,
+          "params_digest": "31bad0235353d93c",
+          "peers": {
+            "alpha~bravo": {
+              "last_canary_at": "2025-01-01T00:05:00Z",
+              "last_canary_ok": true
+            }
+          },
+          "pending_params_change": null,
+          "server_time": "2025-01-01T00:05:00Z",
+          "status": "ready",
+          "supported_wire_versions": [
+            "1.0"
+          ],
+          "vector_suite_passed": "hatm-v1-vectors-1.0-rc.2",
+          "wire_version": "1.0"
+        },
+        "id": "health/fields",
+        "note": "Unauthenticated and unsigned. params_digest names the parameter set; peers carries the per-pair canary verdict; vector_suite_passed pins the conformance claim to the running build.",
+        "verifies": [
+          "hatm.v1.api.HEALTH",
+          "hatm.v1.canary.HEALTH",
+          "hatm.v1.api.VERSION"
+        ]
+      },
+      {
+        "id": "health/pending-none",
+        "note": "A party with no scheduled change publishes null, not an absent key: a peer must be able to tell 'nothing scheduled' from 'this implementation does not publish the field'.",
+        "pending_params_change": null,
+        "verifies": [
+          "hatm.v1.api.HEALTH"
+        ]
+      },
+      {
+        "id": "health/pending-scheduled",
+        "note": "One object, never two nullable fields. A parameter change has no overlap window, so this is what makes the flag day verifiable in advance rather than confirmed by the canary failing afterwards.",
+        "pending_params_change": {
+          "effective_cycle": 5785921,
+          "params_digest": "0123456789abcdef"
+        },
+        "verifies": [
+          "hatm.v1.api.HEALTH",
+          "hatm.v1.meta.PARAM_CHANGE"
+        ]
+      },
+      {
+        "id": "health/not-a-gate",
+        "must_not_refuse_on": [
+          "params_digest",
+          "pending_params_change",
+          "vector_suite_passed",
+          "peers"
+        ],
+        "note": "A receiver MUST NOT refuse an exchange on anything read from a peer's /health. Advertise; do not enforce.",
+        "verifies": [
+          "hatm.v1.api.HEALTH"
+        ]
+      }
+    ],
+    "introduction": [
+      {
+        "accepted": true,
+        "id": "introduction/accepted",
+        "introduced_key": {
+          "jwk": {
+            "crv": "P-256",
+            "kty": "EC",
+            "x": "pLSPoaDjEgs7Ykd3KY1XtLiDwXeTK_utHgEKU-ImkcU",
+            "y": "bTFy15R-MBTdGqLptFPSH36Np9m1gp13-MWdmOOG-nc"
+          },
+          "jwks_entry": {
+            "alg": "ES256",
+            "crv": "P-256",
+            "kid": "j_n7EAunWq75Rzvrc366YorWxvxzVx2-l-hj9552BWQ",
+            "kty": "EC",
+            "use": "sig",
+            "x": "pLSPoaDjEgs7Ykd3KY1XtLiDwXeTK_utHgEKU-ImkcU",
+            "y": "bTFy15R-MBTdGqLptFPSH36Np9m1gp13-MWdmOOG-nc"
+          },
+          "private_scalar_hex": "05060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324",
+          "thumbprint": "j_n7EAunWq75Rzvrc366YorWxvxzVx2-l-hj9552BWQ"
+        },
+        "introduced_operator": "charlie",
+        "introducers": [
+          "alpha",
+          "bravo"
+        ],
+        "introducers_min": 2,
+        "introductions": [
+          {
+            "keyid": "6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM",
+            "sig": "omDI2Gbup8QgZPn44GV-Xip9jZUH8qfVXC25f96knU5jo5z3wW4ZqrxFwOgMkJhr-niwfzpJ-faN6lo_lTIwZg",
+            "sponsor": "alpha"
+          },
+          {
+            "keyid": "i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo",
+            "sig": "bC-g1TXardqZV1AVH5R_YSRuRN1cf2RxSy30fPnNXTNv5KgenSfYVWI34duYX6US9p2KLbj-6NCjXsMZq3Hk-A",
+            "sponsor": "bravo"
+          }
+        ],
+        "jwks_thumbprints": [
+          "j_n7EAunWq75Rzvrc366YorWxvxzVx2-l-hj9552BWQ"
+        ],
+        "live_operators": [
+          "alpha",
+          "bravo"
+        ],
+        "note": "The statement is three lines joined by a single \\n with no trailing newline, and the signatures are RFC 6979 over exactly those bytes, so an RFC 6979 signer MAY compare them byte for byte and every verifier MUST accept them. keyid names the SPONSOR's key; thumbprint names the key being introduced. The accepting party pins alpha and bravo already and pins charlie nowhere: that is the whole input.",
+        "party_pins": {
+          "alpha": [
+            "6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM"
+          ],
+          "bravo": [
+            "i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo"
+          ]
+        },
+        "statement_hex": "6861746d2d7073692d76312e3020696e74726f64756374696f6e0a6f70657261746f725f69643d636861726c69650a7468756d627072696e743d6a5f6e374541756e57713735527a767263333636596f72577876787a5678322d6c2d686a39353532425751",
+        "statement_utf8": "hatm-psi-v1.0 introduction\noperator_id=charlie\nthumbprint=j_n7EAunWq75Rzvrc366YorWxvxzVx2-l-hj9552BWQ",
+        "verifies": [
+          "hatm.v1.auth.INTRODUCTION",
+          "hatm.v1.auth.KEYID",
+          "hatm.v1.auth.PINNING",
+          "hatm.v1.auth.SIGNING",
+          "hatm.v1.auth.LOW_S"
+        ]
+      },
+      {
+        "accepted": false,
+        "id": "introduction/one-sponsor-refused",
+        "introduced_operator": "charlie",
+        "introductions": [
+          {
+            "keyid": "6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM",
+            "sig": "omDI2Gbup8QgZPn44GV-Xip9jZUH8qfVXC25f96knU5jo5z3wW4ZqrxFwOgMkJhr-niwfzpJ-faN6lo_lTIwZg",
+            "sponsor": "alpha"
+          }
+        ],
+        "live_operators": [
+          "alpha",
+          "bravo"
+        ],
+        "note": "alpha's introduction is valid on its own terms and the key is still refused. One sponsor would make every pinned peer a registrar for the whole set.",
+        "party_pins": {
+          "alpha": [
+            "6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM"
+          ],
+          "bravo": [
+            "i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo"
+          ]
+        },
+        "reference_reason": "charlie key j_n7EAunWq75Rzvrc366YorWxvxzVx2-l-hj9552BWQ is not accepted: only 1 valid introduction, 2 required [hatm.v1.auth.INTRODUCTION] (the entry carries no introductions)",
+        "refused_because": "only 1 valid introduction, 2 required",
+        "verifies": [
+          "hatm.v1.auth.INTRODUCTION"
+        ]
+      },
+      {
+        "accepted": false,
+        "id": "introduction/wrong-operator-id-refused",
+        "introduced_operator": "delta",
+        "introductions": [
+          {
+            "keyid": "6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM",
+            "sig": "omDI2Gbup8QgZPn44GV-Xip9jZUH8qfVXC25f96knU5jo5z3wW4ZqrxFwOgMkJhr-niwfzpJ-faN6lo_lTIwZg",
+            "sponsor": "alpha"
+          },
+          {
+            "keyid": "i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo",
+            "sig": "bC-g1TXardqZV1AVH5R_YSRuRN1cf2RxSy30fPnNXTNv5KgenSfYVWI34duYX6US9p2KLbj-6NCjXsMZq3Hk-A",
+            "sponsor": "bravo"
+          }
+        ],
+        "live_operators": [
+          "alpha",
+          "bravo"
+        ],
+        "note": "The same two signatures, presented under a different operator id. The id is a line of the signed statement, so an introduction cannot be lifted from one entry to another.",
+        "party_pins": {
+          "alpha": [
+            "6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM"
+          ],
+          "bravo": [
+            "i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo"
+          ]
+        },
+        "reference_reason": "delta key j_n7EAunWq75Rzvrc366YorWxvxzVx2-l-hj9552BWQ is not accepted: only 0 valid introductions, 2 required [hatm.v1.auth.INTRODUCTION] (signature does not verify over the introduction statement \u2014 the sponsor signed a different operator id, a different thumbprint, or signed with a different key; signature does not verify over the introduction statement \u2014 the sponsor signed a different operator id, a different thumbprint, or signed with a different key)",
+        "refused_because": "signature does not verify over the introduction statement",
+        "statement_presented_utf8": "hatm-psi-v1.0 introduction\noperator_id=delta\nthumbprint=j_n7EAunWq75Rzvrc366YorWxvxzVx2-l-hj9552BWQ",
+        "statement_signed_utf8": "hatm-psi-v1.0 introduction\noperator_id=charlie\nthumbprint=j_n7EAunWq75Rzvrc366YorWxvxzVx2-l-hj9552BWQ",
+        "verifies": [
+          "hatm.v1.auth.INTRODUCTION"
+        ]
+      },
+      {
+        "accepted": false,
+        "id": "introduction/sponsor-not-live-refused",
+        "introduced_operator": "charlie",
+        "introductions": [
+          {
+            "keyid": "6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM",
+            "sig": "omDI2Gbup8QgZPn44GV-Xip9jZUH8qfVXC25f96knU5jo5z3wW4ZqrxFwOgMkJhr-niwfzpJ-faN6lo_lTIwZg",
+            "sponsor": "alpha"
+          },
+          {
+            "keyid": "i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo",
+            "sig": "bC-g1TXardqZV1AVH5R_YSRuRN1cf2RxSy30fPnNXTNv5KgenSfYVWI34duYX6US9p2KLbj-6NCjXsMZq3Hk-A",
+            "sponsor": "bravo"
+          }
+        ],
+        "live_operators": [
+          "alpha"
+        ],
+        "note": "bravo's signature verifies and bravo is pinned; its index status is not `live`, so it does not count. Withdrawing an operator withdraws the introductions it made.",
+        "party_pins": {
+          "alpha": [
+            "6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM"
+          ],
+          "bravo": [
+            "i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo"
+          ]
+        },
+        "reference_reason": "charlie key j_n7EAunWq75Rzvrc366YorWxvxzVx2-l-hj9552BWQ is not accepted: only 1 valid introduction, 2 required [hatm.v1.auth.INTRODUCTION] (sponsor bravo is not live)",
+        "refused_because": "sponsor bravo is not live",
+        "verifies": [
+          "hatm.v1.auth.INTRODUCTION"
+        ]
+      },
+      {
+        "accepted": false,
+        "id": "introduction/high-s-refused",
+        "introduced_operator": "charlie",
+        "introductions": [
+          {
+            "keyid": "6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM",
+            "sig": "omDI2Gbup8QgZPn44GV-Xip9jZUH8qfVXC25f96knU5jo5z3wW4ZqrxFwOgMkJhr-niwfzpJ-faN6lo_lTIwZg",
+            "sponsor": "alpha"
+          },
+          {
+            "keyid": "i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo",
+            "sig": "bC-g1TXardqZV1AVH5R_YSRuRN1cf2RxSy30fPnNXTOQG1fgYtgnq53IHiRnoFrsxklwf-4YtbRQWwepUPFAWQ",
+            "sponsor": "bravo"
+          }
+        ],
+        "live_operators": [
+          "alpha",
+          "bravo"
+        ],
+        "note": "bravo's signature with s replaced by n - s: mathematically valid ECDSA, refused by this profile exactly as a \u00a78 message signature would be. The encoding is the same one; there is no second rule for introductions.",
+        "party_pins": {
+          "alpha": [
+            "6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM"
+          ],
+          "bravo": [
+            "i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo"
+          ]
+        },
+        "reference_reason": "charlie key j_n7EAunWq75Rzvrc366YorWxvxzVx2-l-hj9552BWQ is not accepted: only 1 valid introduction, 2 required [hatm.v1.auth.INTRODUCTION] (signature is not low-s: s is in the upper half of the group order, which most libraries emit about half the time unless normalised [hatm.v1.auth.LOW_S])",
+        "refused_because": "signature is not low-s",
+        "signature_r_s_hex": "6c2fa0d535daadda995750151f947f61246e44dd5c7f64714b2df47cf9cd5d33901b57e062d827ab9dc81e2467a05aecc649707fee18b5b4505b07a950f14059",
+        "verifies": [
+          "hatm.v1.auth.INTRODUCTION",
+          "hatm.v1.auth.LOW_S"
+        ]
+      }
+    ],
+    "signing": [
+      {
+        "id": "signing/test-keys",
+        "keys": {
+          "alpha": {
+            "jwk": {
+              "crv": "P-256",
+              "kty": "EC",
+              "x": "UVw9brnjlrkE0_7Kf1T9zQzB6Ze_N13KUVrQpsO0A18",
+              "y": "RTa-OlDzGPv5pUdZAqIhUCvvDVfgjFOyzApW8X2fk1Q"
+            },
+            "jwks_entry": {
+              "alg": "ES256",
+              "crv": "P-256",
+              "kid": "6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM",
+              "kty": "EC",
+              "use": "sig",
+              "x": "UVw9brnjlrkE0_7Kf1T9zQzB6Ze_N13KUVrQpsO0A18",
+              "y": "RTa-OlDzGPv5pUdZAqIhUCvvDVfgjFOyzApW8X2fk1Q"
+            },
+            "private_scalar_hex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+            "thumbprint": "6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM",
+            "thumbprint_input_utf8": "{\"crv\":\"P-256\",\"kty\":\"EC\",\"x\":\"UVw9brnjlrkE0_7Kf1T9zQzB6Ze_N13KUVrQpsO0A18\",\"y\":\"RTa-OlDzGPv5pUdZAqIhUCvvDVfgjFOyzApW8X2fk1Q\"}"
+          },
+          "bravo": {
+            "jwk": {
+              "crv": "P-256",
+              "kty": "EC",
+              "x": "g5gcSQEkx9BdKckiqBXo_T_EMJBPTcnpp-EP5dqpiPA",
+              "y": "2oKHVMEDZkScr7MrldJlmG0ZlBG5EyHG_waMgS0jxdw"
+            },
+            "jwks_entry": {
+              "alg": "ES256",
+              "crv": "P-256",
+              "kid": "i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo",
+              "kty": "EC",
+              "use": "sig",
+              "x": "g5gcSQEkx9BdKckiqBXo_T_EMJBPTcnpp-EP5dqpiPA",
+              "y": "2oKHVMEDZkScr7MrldJlmG0ZlBG5EyHG_waMgS0jxdw"
+            },
+            "private_scalar_hex": "030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122",
+            "thumbprint": "i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo",
+            "thumbprint_input_utf8": "{\"crv\":\"P-256\",\"kty\":\"EC\",\"x\":\"g5gcSQEkx9BdKckiqBXo_T_EMJBPTcnpp-EP5dqpiPA\",\"y\":\"2oKHVMEDZkScr7MrldJlmG0ZlBG5EyHG_waMgS0jxdw\"}"
+          }
+        },
+        "note": "RFC 7638: SHA-256 over exactly {crv,kty,x,y} in that order with no whitespace, base64url unpadded. The thumbprint is the keyid on the wire and the pin in the annex. Both keys authorise nothing.",
+        "verifies": [
+          "hatm.v1.auth.KEYID",
+          "hatm.v1.auth.PINNING"
+        ]
+      },
+      {
+        "addressed_to": "alpha",
+        "authority": "alpha.example:443",
+        "body_utf8": "{\"wire_version\":\"1.0\"}",
+        "content_digest": "sha-256=:kzJ9Foeav1lgRaA18aeW+m0SPm81Y0eGx7acpKp1gVM=:",
+        "created": 1735689900,
+        "id": "signing/request",
+        "keyid": "i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo",
+        "method": "POST",
+        "note": "The signature is RFC 6979 (SHA-256) deterministic and low-s, so an RFC 6979 signer MAY compare it byte for byte; every verifier MUST accept it. A signer using random nonces produces a different, equally valid signature over the same base. Signature-Input is serialised exactly as shown: one space between component identifiers, no whitespace after ';'.",
+        "path": "/hatm/v1/psi/initiate",
+        "signature": "hatm=:cpaA0AuyVGNrprbWMGzNtJLkmmC9WiwmSaE0P1fCPrxkT3BgZUHkv57ljJmz5KPD/Z4rC486oPhcQRC0C/6Tcw==:",
+        "signature_base": "\"@method\": POST\n\"@authority\": alpha.example:443\n\"@path\": /hatm/v1/psi/initiate\n\"content-digest\": sha-256=:kzJ9Foeav1lgRaA18aeW+m0SPm81Y0eGx7acpKp1gVM=:\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1735689900;keyid=\"i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo\";alg=\"ecdsa-p256-sha256\"",
+        "signature_input": "hatm=(\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1735689900;keyid=\"i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo\";alg=\"ecdsa-p256-sha256\"",
+        "signature_r_s_hex": "729680d00bb254636ba6b6d6306ccdb492e49a60bd5a2c2649a1343f57c23ebc644f70606541e4bf9ee58c99b3e4a3c3fd9e2b0b8f3aa0f85c4110b40bfe9373",
+        "signer": "bravo",
+        "status": null,
+        "verifies": [
+          "hatm.v1.auth.SIGNING",
+          "hatm.v1.auth.VERIFY",
+          "hatm.v1.auth.AUTHORITY_FROM_ANNEX",
+          "hatm.v1.auth.LOW_S"
+        ]
+      },
+      {
+        "addressed_to": "alpha",
+        "authority": "alpha.example:443",
+        "body_utf8": "{\"wire_version\":\"1.0\"}",
+        "content_digest": "sha-256=:kzJ9Foeav1lgRaA18aeW+m0SPm81Y0eGx7acpKp1gVM=:",
+        "created": 1735689900,
+        "id": "signing/response",
+        "keyid": "6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM",
+        "method": "POST",
+        "note": "The signature is RFC 6979 (SHA-256) deterministic and low-s, so an RFC 6979 signer MAY compare it byte for byte; every verifier MUST accept it. A signer using random nonces produces a different, equally valid signature over the same base. Signature-Input is serialised exactly as shown: one space between component identifiers, no whitespace after ';'.",
+        "path": "/hatm/v1/psi/initiate",
+        "signature": "hatm=:FB9fQL3jgAOOKWn5zaIU9f/8RTy8qYZEn/ujuI2KQgdIv3ivGDjBDwUn1ndobY2Z1TlDhJC/AS7zALrG4qdeog==:",
+        "signature_base": "\"@status\": 200\n\"@method\";req: POST\n\"@authority\";req: alpha.example:443\n\"@path\";req: /hatm/v1/psi/initiate\n\"content-digest\": sha-256=:kzJ9Foeav1lgRaA18aeW+m0SPm81Y0eGx7acpKp1gVM=:\n\"@signature-params\": (\"@status\" \"@method\";req \"@authority\";req \"@path\";req \"content-digest\");created=1735689900;keyid=\"6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM\";alg=\"ecdsa-p256-sha256\"",
+        "signature_input": "hatm=(\"@status\" \"@method\";req \"@authority\";req \"@path\";req \"content-digest\");created=1735689900;keyid=\"6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM\";alg=\"ecdsa-p256-sha256\"",
+        "signature_r_s_hex": "141f5f40bde380038e2969f9cda214f5fffc453cbca986449ffba3b88d8a420748bf78af1838c10f0527d677686d8d99d539438490bf012ef300bac6e2a75ea2",
+        "signer": "alpha",
+        "status": 200,
+        "verifies": [
+          "hatm.v1.auth.SIGNING",
+          "hatm.v1.auth.VERIFY",
+          "hatm.v1.auth.AUTHORITY_FROM_ANNEX",
+          "hatm.v1.auth.LOW_S"
+        ]
+      },
+      {
+        "expected_error": "SIGNATURE_INVALID",
+        "id": "signing/high-s-refused",
+        "note": "The same r with s replaced by n - s: mathematically valid ECDSA, refused by this profile. Most libraries emit this form about half the time unless normalised.",
+        "refused": true,
+        "signature": "hatm=:cpaA0AuyVGNrprbWMGzNtJLkmmC9WiwmSaE0P1fCPrybsI+emr4bQWEac2ZMG1w7v0jPohfc/YyXeLoO8GSR3g==:",
+        "signature_input": "hatm=(\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1735689900;keyid=\"i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo\";alg=\"ecdsa-p256-sha256\"",
+        "signature_r_s_hex": "729680d00bb254636ba6b6d6306ccdb492e49a60bd5a2c2649a1343f57c23ebc9bb08f9e9abe1b41611a73664c1b5c3bbf48cfa217dcfd8c9778ba0ef06491de",
+        "verifies": [
+          "hatm.v1.auth.LOW_S"
+        ]
+      },
+      {
+        "expected_error": "SIGNATURE_INVALID",
+        "id": "signing/der-refused",
+        "note": "The same signature DER-encoded (what most libraries emit by default). This profile carries the fixed 64-byte r||s only.",
+        "refused": true,
+        "signature": "hatm=:MEQCIHKWgNALslRja6a21jBszbSS5JpgvVosJkmhND9Xwj68AiBkT3BgZUHkv57ljJmz5KPD/Z4rC486oPhcQRC0C/6Tcw==:",
+        "signature_der_hex": "30440220729680d00bb254636ba6b6d6306ccdb492e49a60bd5a2c2649a1343f57c23ebc0220644f70606541e4bf9ee58c99b3e4a3c3fd9e2b0b8f3aa0f85c4110b40bfe9373",
+        "signature_input": "hatm=(\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1735689900;keyid=\"i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo\";alg=\"ecdsa-p256-sha256\"",
+        "verifies": [
+          "hatm.v1.auth.SIGNING"
+        ]
+      },
+      {
+        "cases": [
+          {
+            "expected_error": "SIGNATURE_INVALID",
+            "message": "request",
+            "omitted_component": "@method",
+            "refused": true,
+            "signature": "hatm=:NAsGrdaWw4z7vhn6ClcCn0lbpWcPpObcwC5e3bfxFUwjhRfurMTfj7oBYhOGHsL3iwhuIle+r/ngRj/sIfLBcw==:",
+            "signature_base": "\"@authority\": alpha.example:443\n\"@path\": /hatm/v1/psi/initiate\n\"content-digest\": sha-256=:kzJ9Foeav1lgRaA18aeW+m0SPm81Y0eGx7acpKp1gVM=:\n\"@signature-params\": (\"@authority\" \"@path\" \"content-digest\");created=1735689900;keyid=\"i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo\";alg=\"ecdsa-p256-sha256\"",
+            "signature_input": "hatm=(\"@authority\" \"@path\" \"content-digest\");created=1735689900;keyid=\"i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo\";alg=\"ecdsa-p256-sha256\""
+          },
+          {
+            "expected_error": "SIGNATURE_INVALID",
+            "message": "request",
+            "omitted_component": "@authority",
+            "refused": true,
+            "signature": "hatm=:3jv10f3LjZEuFne0z6baPPfI6cryveOjH3ZaoT+nfCZBe0GPstLHqHNM+Ti7BLhYBe5UtZZ+kINa3zrQU52Zyw==:",
+            "signature_base": "\"@method\": POST\n\"@path\": /hatm/v1/psi/initiate\n\"content-digest\": sha-256=:kzJ9Foeav1lgRaA18aeW+m0SPm81Y0eGx7acpKp1gVM=:\n\"@signature-params\": (\"@method\" \"@path\" \"content-digest\");created=1735689900;keyid=\"i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo\";alg=\"ecdsa-p256-sha256\"",
+            "signature_input": "hatm=(\"@method\" \"@path\" \"content-digest\");created=1735689900;keyid=\"i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo\";alg=\"ecdsa-p256-sha256\""
+          },
+          {
+            "expected_error": "SIGNATURE_INVALID",
+            "message": "request",
+            "omitted_component": "@path",
+            "refused": true,
+            "signature": "hatm=:eQr9veAcQPYjQmvOp1EVcRMCdMSkuWERI3Yoxh4h6kEd3Ai8l9Tw3gzBeviFlEbweLhHHIjfd9nuCkxcws4pDg==:",
+            "signature_base": "\"@method\": POST\n\"@authority\": alpha.example:443\n\"content-digest\": sha-256=:kzJ9Foeav1lgRaA18aeW+m0SPm81Y0eGx7acpKp1gVM=:\n\"@signature-params\": (\"@method\" \"@authority\" \"content-digest\");created=1735689900;keyid=\"i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo\";alg=\"ecdsa-p256-sha256\"",
+            "signature_input": "hatm=(\"@method\" \"@authority\" \"content-digest\");created=1735689900;keyid=\"i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo\";alg=\"ecdsa-p256-sha256\""
+          },
+          {
+            "expected_error": "SIGNATURE_INVALID",
+            "message": "request",
+            "omitted_component": "content-digest",
+            "refused": true,
+            "signature": "hatm=:K7wsncudeb9M/RFN7xoF3V2BEmbEwMNVitbOdWPK8LlVIPYAbqyOjHGrBmpzmzCFSMjCBmRWCo6AMIMv3/e5OA==:",
+            "signature_base": "\"@method\": POST\n\"@authority\": alpha.example:443\n\"@path\": /hatm/v1/psi/initiate\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\");created=1735689900;keyid=\"i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo\";alg=\"ecdsa-p256-sha256\"",
+            "signature_input": "hatm=(\"@method\" \"@authority\" \"@path\");created=1735689900;keyid=\"i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo\";alg=\"ecdsa-p256-sha256\""
+          },
+          {
+            "expected_error": "SIGNATURE_INVALID",
+            "message": "response",
+            "omitted_component": "@status",
+            "refused": true,
+            "signature": "hatm=:2Nx+G2y7973EN/2IGoPAVZj0hkvIdqFENxBDmNVStv8wKgEjMn2WvOUg7uIg6fWBx6pylTKK5aKQBbZiyPD4ow==:",
+            "signature_base": "\"@method\";req: POST\n\"@authority\";req: alpha.example:443\n\"@path\";req: /hatm/v1/psi/initiate\n\"content-digest\": sha-256=:kzJ9Foeav1lgRaA18aeW+m0SPm81Y0eGx7acpKp1gVM=:\n\"@signature-params\": (\"@method\";req \"@authority\";req \"@path\";req \"content-digest\");created=1735689900;keyid=\"6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM\";alg=\"ecdsa-p256-sha256\"",
+            "signature_input": "hatm=(\"@method\";req \"@authority\";req \"@path\";req \"content-digest\");created=1735689900;keyid=\"6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM\";alg=\"ecdsa-p256-sha256\""
+          },
+          {
+            "expected_error": "SIGNATURE_INVALID",
+            "message": "response",
+            "omitted_component": "@method;req",
+            "refused": true,
+            "signature": "hatm=:bf3C7OVfP5kSRwatLBR07Xw7Rl09XeCpPnLDPwVgRPtCWPzWKFGPx+dLx2k+Ztg6TMIDgo1FkIZYDX6pHSj9tg==:",
+            "signature_base": "\"@status\": 200\n\"@authority\";req: alpha.example:443\n\"@path\";req: /hatm/v1/psi/initiate\n\"content-digest\": sha-256=:kzJ9Foeav1lgRaA18aeW+m0SPm81Y0eGx7acpKp1gVM=:\n\"@signature-params\": (\"@status\" \"@authority\";req \"@path\";req \"content-digest\");created=1735689900;keyid=\"6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM\";alg=\"ecdsa-p256-sha256\"",
+            "signature_input": "hatm=(\"@status\" \"@authority\";req \"@path\";req \"content-digest\");created=1735689900;keyid=\"6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM\";alg=\"ecdsa-p256-sha256\""
+          },
+          {
+            "expected_error": "SIGNATURE_INVALID",
+            "message": "response",
+            "omitted_component": "@authority;req",
+            "refused": true,
+            "signature": "hatm=:vrDRg+0/tzUnHA/tiZf3rMBi18P+XmL+rZXCNXYm/stWGeD1TaKmfYg7Sd7KveOH438RkRkpqR/D9dP0CXuMJA==:",
+            "signature_base": "\"@status\": 200\n\"@method\";req: POST\n\"@path\";req: /hatm/v1/psi/initiate\n\"content-digest\": sha-256=:kzJ9Foeav1lgRaA18aeW+m0SPm81Y0eGx7acpKp1gVM=:\n\"@signature-params\": (\"@status\" \"@method\";req \"@path\";req \"content-digest\");created=1735689900;keyid=\"6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM\";alg=\"ecdsa-p256-sha256\"",
+            "signature_input": "hatm=(\"@status\" \"@method\";req \"@path\";req \"content-digest\");created=1735689900;keyid=\"6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM\";alg=\"ecdsa-p256-sha256\""
+          },
+          {
+            "expected_error": "SIGNATURE_INVALID",
+            "message": "response",
+            "omitted_component": "@path;req",
+            "refused": true,
+            "signature": "hatm=:Rc22ZDQibABF4DfzyT6GCZu286odaLBm0SrsyLhFLIR9n7Mc4UiYEIhcoFhhKhJ5K8V3drqeYW6yHH7qvcqEvQ==:",
+            "signature_base": "\"@status\": 200\n\"@method\";req: POST\n\"@authority\";req: alpha.example:443\n\"content-digest\": sha-256=:kzJ9Foeav1lgRaA18aeW+m0SPm81Y0eGx7acpKp1gVM=:\n\"@signature-params\": (\"@status\" \"@method\";req \"@authority\";req \"content-digest\");created=1735689900;keyid=\"6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM\";alg=\"ecdsa-p256-sha256\"",
+            "signature_input": "hatm=(\"@status\" \"@method\";req \"@authority\";req \"content-digest\");created=1735689900;keyid=\"6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM\";alg=\"ecdsa-p256-sha256\""
+          },
+          {
+            "expected_error": "SIGNATURE_INVALID",
+            "message": "response",
+            "omitted_component": "content-digest",
+            "refused": true,
+            "signature": "hatm=:pD2gKUMHkRpO1TD7LjAlNPFq5g8+3MYo0AtE3tJQWP52At0p77fNxLVKSsz9FjZeugEU1WpMe8/eJUXuLyEURw==:",
+            "signature_base": "\"@status\": 200\n\"@method\";req: POST\n\"@authority\";req: alpha.example:443\n\"@path\";req: /hatm/v1/psi/initiate\n\"@signature-params\": (\"@status\" \"@method\";req \"@authority\";req \"@path\";req);created=1735689900;keyid=\"6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM\";alg=\"ecdsa-p256-sha256\"",
+            "signature_input": "hatm=(\"@status\" \"@method\";req \"@authority\";req \"@path\";req);created=1735689900;keyid=\"6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM\";alg=\"ecdsa-p256-sha256\""
+          }
+        ],
+        "id": "signing/negatives-one-per-covered-component",
+        "note": "One negative case per covered component OMITTED, not altered. \u00a78's value comes entirely from the ordered component list.",
+        "verifies": [
+          "hatm.v1.auth.SIGNING"
+        ]
+      }
+    ],
+    "spatial": [
+      {
+        "cases": [
+          {
+            "case": "ordinary",
+            "cell": "831fb4fffffffff",
+            "element_in_bucket": "d:831fb4fffffffff:20:482136",
+            "lat": 48.8566,
+            "lon": 2.3522
+          },
+          {
+            "case": "pentagon-neighbour",
+            "cell": "830802fffffffff",
+            "element_in_bucket": "d:830802fffffffff:20:482136",
+            "lat": 64.11694,
+            "lon": 11.72328,
+            "pentagon": "830800fffffffff"
+          },
+          {
+            "case": "icosahedron-face-boundary",
+            "cell": "83006dfffffffff",
+            "element_in_bucket": "d:83006dfffffffff:20:482136",
+            "faces": [
+              1,
+              2
+            ],
+            "lat": 80.974736,
+            "lon": -26.932046
+          },
+          {
+            "case": "antimeridian-east",
+            "cell": "830d9efffffffff",
+            "element_in_bucket": "d:830d9efffffffff:20:482136",
+            "lat": 65.0,
+            "lon": 179.99
+          },
+          {
+            "case": "antimeridian-west",
+            "cell": "830d9efffffffff",
+            "element_in_bucket": "d:830d9efffffffff:20:482136",
+            "lat": 65.0,
+            "lon": -179.99
+          },
+          {
+            "case": "high-latitude",
+            "cell": "830326fffffffff",
+            "element_in_bucket": "d:830326fffffffff:20:482136",
+            "lat": 89.5,
+            "lon": 45.0
+          },
+          {
+            "case": "south-high-latitude",
+            "cell": "83f291fffffffff",
+            "element_in_bucket": "d:83f291fffffffff:20:482136",
+            "lat": -89.5,
+            "lon": -120.0
+          }
+        ],
+        "h3_resolution": 3,
+        "id": "spatial/cell-of-position",
+        "note": "lat/lon -> H3 index is where two correct-looking implementations diverge, and no canary can see it. Each case is a position an implementation MUST place in the stated cell: a pentagon's neighbour, a cell on two icosahedron faces, both sides of the antimeridian (the same straddling cell contains both positions, which is the check), and both poles' neighbourhoods.",
+        "verifies": [
+          "hatm.v1.encoding.ELEMENT"
+        ]
+      },
+      {
+        "cases": [
+          {
+            "bucket_width_s": 3600,
+            "buckets": [
+              482136,
+              482137
+            ],
+            "cycle": 5785633,
+            "horizon_s": 3600,
+            "interval_s": 300,
+            "window": [
+              1735689900,
+              1735693500
+            ]
+          },
+          {
+            "bucket_width_s": 3600,
+            "buckets": [
+              482136
+            ],
+            "cycle": 5785632,
+            "horizon_s": 3600,
+            "interval_s": 300,
+            "window": [
+              1735689600,
+              1735693200
+            ]
+          },
+          {
+            "bucket_width_s": 3600,
+            "buckets": [
+              964272,
+              964273
+            ],
+            "cycle": 5785633,
+            "horizon_s": 3600,
+            "interval_s": 600,
+            "window": [
+              3471379800,
+              3471383400
+            ]
+          },
+          {
+            "bucket_width_s": 3600,
+            "buckets": [
+              482136,
+              482137,
+              482138
+            ],
+            "cycle": 5785633,
+            "horizon_s": 7200,
+            "interval_s": 300,
+            "window": [
+              1735689900,
+              1735697100
+            ]
+          },
+          {
+            "bucket_width_s": 1800,
+            "buckets": [
+              964272,
+              964273
+            ],
+            "cycle": 2892816,
+            "horizon_s": 3600,
+            "interval_s": 600,
+            "window": [
+              1735689600,
+              1735693200
+            ]
+          }
+        ],
+        "id": "spatial/buckets-for-window",
+        "note": "Every bucket whose interval intersects [cycle x interval_s, cycle x interval_s + horizon_s). The first case is this suite's own cycle (two buckets); the second starts on a bucket boundary (one bucket).",
+        "verifies": [
+          "hatm.v1.spatial.COVERAGE",
+          "hatm.v1.encoding.TIME_BUCKET"
+        ]
+      },
+      {
+        "cycle": 5785633,
+        "id": "spatial/covering-lower-bound",
+        "interval_s": 300,
+        "must_include_band": 20,
+        "must_include_cell": "831fb4fffffffff",
+        "must_include_elements": [
+          "d:831fb4fffffffff:20:482136",
+          "d:831fb4fffffffff:20:482137"
+        ],
+        "note": "spatial.COVERAGE leaves the exact covering to each party's own construction, so this is asserted as a LOWER BOUND, never as equality: the one cell and band every conforming covering MUST contain is the one the point itself falls in, in every bucket the window intersects.",
+        "occupancy": {
+          "height_m": 20500.0,
+          "lat": 48.8566,
+          "lon": 2.3522
+        },
+        "verifies": [
+          "hatm.v1.spatial.COVERAGE"
+        ]
+      }
+    ],
+    "walkthrough": [
+      {
+        "buckets": [
+          482136,
+          482137
+        ],
+        "canary": "k:alpha~bravo:5785633",
+        "canary_point_hex": "926b099f37849bd576dea032ae33cf3993ea3465d577528fd8e1ad650e1d271d",
+        "craft": {
+          "band": 20,
+          "cell": "832a10fffffffff",
+          "height_m": 20500.0
+        },
+        "cycle": 5785633,
+        "dst": "HATM-PSI-v1.0:31bad0235353d93c",
+        "element_point_hex": "3e42f86fde36a8785fde7152b4bb38851ffd509e88a33af2109460b292c86b03",
+        "elements": [
+          "d:832a10fffffffff:20:482136",
+          "d:832a10fffffffff:20:482137"
+        ],
+        "id": "walkthrough/example",
+        "initiator": "bravo",
+        "interval_s": 300,
+        "note": "The one signature base shown is bravo's round-1 request to alpha on this odd cycle, where bravo is the designated initiator.",
+        "pair_id": "alpha~bravo",
+        "params_digest": "31bad0235353d93c",
+        "signature_addressed_to": "alpha",
+        "signature_base": "\"@method\": POST\n\"@authority\": alpha.example:443\n\"@path\": /hatm/v1/psi/initiate\n\"content-digest\": sha-256=:kzJ9Foeav1lgRaA18aeW+m0SPm81Y0eGx7acpKp1gVM=:\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1735689900;keyid=\"i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo\";alg=\"ecdsa-p256-sha256\"",
+        "signature_keyid": "i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo",
+        "signature_signer": "bravo",
+        "verifies": [
+          "hatm.v1.encoding.ELEMENT",
+          "hatm.v1.encoding.TIME_BUCKET",
+          "hatm.v1.canary.CELL",
+          "hatm.v1.auth.SIGNING"
+        ],
+        "window": [
+          1735689900,
+          1735693500
+        ]
+      }
+    ]
+  },
+  "suite": "hatm-v1-vectors-1.0-rc.2",
+  "test_keys": {
+    "alpha": {
+      "authority": "alpha.example:443",
+      "private_scalar_hex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+      "thumbprint": "6UoWwDCkLjV0J-pQG8c0THxbVhBcpR0AZDift1Yl5DM"
+    },
+    "bravo": {
+      "authority": "bravo.example:443",
+      "private_scalar_hex": "030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122",
+      "thumbprint": "i-RMP30_sYyCovV51wCq5OQAr5ssWamGEgnQFgzLhSo"
+    },
+    "charlie": {
+      "authority": "charlie.example:443",
+      "private_scalar_hex": "05060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324",
+      "thumbprint": "j_n7EAunWq75Rzvrc366YorWxvxzVx2-l-hj9552BWQ"
+    }
+  },
+  "wire_version": "1.0"
+}

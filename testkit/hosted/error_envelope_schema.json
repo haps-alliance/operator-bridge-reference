@@ -1,0 +1,53 @@
+{
+  "properties": {
+    "error": {
+      "properties": {
+        "code": {
+          "enum": [
+            "MALFORMED_REQUEST",
+            "ELEMENT_INVALID",
+            "CYCLE_INVALID",
+            "TIMESTAMP_INVALID",
+            "DECLARATION_EMPTY",
+            "DECLARATION_TOO_LARGE",
+            "SIGNATURE_INVALID",
+            "KEY_UNKNOWN",
+            "ROLE_CONFLICT",
+            "SESSION_DUPLICATE_ID",
+            "SESSION_DUPLICATE_CYCLE",
+            "SESSION_STATE_INVALID",
+            "SESSION_UNKNOWN",
+            "SESSION_EXPIRED",
+            "UNSUPPORTED_VERSION",
+            "RATE_LIMITED",
+            "INTERNAL_ERROR",
+            "DECLARATION_UNAVAILABLE"
+          ],
+          "type": "string"
+        },
+        "detail": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "message": {
+          "description": "Human-readable; MUST NOT be parsed and MUST NOT restate the code [hatm.v1.api.ERROR_ENVELOPE].\n",
+          "type": "string"
+        },
+        "retryable": {
+          "description": "Restates the normative \u00a77.6 column for convenience; the table governs.\n",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "error"
+  ],
+  "type": "object"
+}

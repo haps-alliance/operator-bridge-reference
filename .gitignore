@@ -1,0 +1,21 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.DS_Store
+
+# Private key material never belongs in this repository: a key committed to a
+# shared remote is not recoverable by deleting it.
+*.pem
+*.key
+!*.pub.pem
+
+# The specification's text, fetched by `make spec-text` from operator-bridge-spec at this
+# release's tag. It is under the specification's licence and is never committed here.
+/.spec/
+/spec/discovery/*.md
+/spec/discovery/artifacts/README.md
+/.vectors-*.json

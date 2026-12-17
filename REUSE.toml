@@ -1,0 +1,14 @@
+# The licence of every file (NOTICE). The last matching annotation wins.
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "override"
+SPDX-License-Identifier = "Apache-2.0"
+SPDX-FileCopyrightText = "2026 the Cooperative Bridge contributors"
+
+[[annotations]]
+path = ["spec/**", "testkit/vectors/**"]
+precedence = "override"
+SPDX-License-Identifier = "LicenseRef-Cooperative-Bridge-Specification"
+SPDX-FileCopyrightText = "2026 High Altitude Platform Station Alliance Inc."

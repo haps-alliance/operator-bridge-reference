@@ -1,0 +1,235 @@
+openapi: "3.1.0"
+info:
+  title: "HATM PSI — authorization extension (authz-v1)"
+  version: "1.0"
+  description: >
+    This document defines the message fields and error codes added by the
+    `authz-v1` profile. The profile is active for a pair only when BOTH
+    parties record `profiles: authz-v1` in their Appendix B pair row. When
+    active it replaces the core operations' request and response bodies with
+    the schemas below. Behaviour is normative in the extension document
+    `HATM_PSI_AUTHZ_EXTENSION_v1.0.md`, which governs where the two
+    disagree.
+
+servers:
+  - url: "https://{operator-host}/hatm/v1"
+    variables:
+      operator-host:
+        default: "example.invalid"
+        description: >
+          The addressed operator's Appendix B `base_url` host — for the party
+          this request targets, not a value either party invents.
+
+security:
+  - httpMessageSignature: []
+
+paths:
+  /psi/initiate:
+    post:
+      operationId: psiInitiateAuthz
+      summary: >-
+        Round 1 -> 2 under the authz-v1 profile: initiator's declaration,
+        authorization assertion and scope digest in; responder's answer,
+        assertion and scope digest out
+      parameters:
+        - $ref: "hatm_psi_v1_openapi.yaml#/components/parameters/SignatureInput"
+        - $ref: "hatm_psi_v1_openapi.yaml#/components/parameters/Signature"
+        - $ref: "hatm_psi_v1_openapi.yaml#/components/parameters/ContentDigest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthzInitiateRequest"
+      responses:
+        "200":
+          description: Round 2 response (authz-v1 profile)
+          headers:
+            Signature-Input:
+              $ref: "hatm_psi_v1_openapi.yaml#/components/headers/SignatureInput"
+            Signature:
+              $ref: "hatm_psi_v1_openapi.yaml#/components/headers/Signature"
+            Content-Digest:
+              $ref: "hatm_psi_v1_openapi.yaml#/components/headers/ContentDigest"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthzInitiateResponse"
+        "429":
+          $ref: "hatm_psi_v1_openapi.yaml#/components/responses/RateLimited"
+        default:
+          description: >
+            Any non-200 outcome under the authz-v1 profile. The core code
+            enum, its HTTP status pairing, per-code retryability and
+            evaluation order remain normative in specification §7.6
+            [hatm.v1.api.ERROR_TABLE]; the four codes this profile adds,
+            their status, retryability and evaluation position are normative
+            in the extension document HATM_PSI_AUTHZ_EXTENSION_v1.0.md.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthzErrorEnvelope"
+
+  /psi/complete:
+    post:
+      operationId: psiCompleteAuthz
+      summary: >-
+        Round 3 under the authz-v1 profile: responder's array
+        double-encrypted, counts cross-checked. The request and response
+        bodies are unchanged from the core operation — authz-v1 adds fields
+        only to /psi/initiate.
+      parameters:
+        - $ref: "hatm_psi_v1_openapi.yaml#/components/parameters/SignatureInput"
+        - $ref: "hatm_psi_v1_openapi.yaml#/components/parameters/Signature"
+        - $ref: "hatm_psi_v1_openapi.yaml#/components/parameters/ContentDigest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "hatm_psi_v1_openapi.yaml#/components/schemas/CompleteRequest"
+      responses:
+        "200":
+          description: Completion acknowledged; responder's count returned
+          headers:
+            Signature-Input:
+              $ref: "hatm_psi_v1_openapi.yaml#/components/headers/SignatureInput"
+            Signature:
+              $ref: "hatm_psi_v1_openapi.yaml#/components/headers/Signature"
+            Content-Digest:
+              $ref: "hatm_psi_v1_openapi.yaml#/components/headers/ContentDigest"
+          content:
+            application/json:
+              schema:
+                $ref: "hatm_psi_v1_openapi.yaml#/components/schemas/CompleteResponse"
+        "429":
+          $ref: "hatm_psi_v1_openapi.yaml#/components/responses/RateLimited"
+        default:
+          description: >
+            Any non-200 outcome under the authz-v1 profile
+            [hatm.v1.api.ERROR_TABLE]; see /psi/initiate for the codes this
+            profile adds.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthzErrorEnvelope"
+
+  /health:
+    get:
+      operationId: healthAuthz
+      summary: Unauthenticated readiness, conformance and canary readback (authz-v1 profile)
+      security: []
+      responses:
+        "200":
+          description: Health snapshot (authz-v1 profile)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthzHealth"
+
+components:
+  securitySchemes:
+    httpMessageSignature:
+      type: http
+      scheme: signature
+      description: "As the core document."
+
+  schemas:
+    AuthorizationAssertion:
+      type: string
+      description: >
+        Compact JWS from an authority root; claims per the extension's
+        assertion profile (iss, sub, jur, scope, nbf, exp); alg is ES256
+        [hatm.v1.authz.ASSERTION_PROFILE].
+      pattern: "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$"
+
+    ScopeDigest:
+      type: string
+      description: >
+        Hex digest (first 8 bytes of SHA-256) over the pair's mutual jurisdiction
+        set and the mapping version. The set encoding is pinned in specification
+        §9.3 [hatm.v1.authz.SET_ENCODING]; the digest construction is
+        [hatm.v1.authz.DIGEST].
+      pattern: "^[0-9a-f]{16}$"
+
+    AuthzInitiateRequest:
+      description: >
+        The authz-v1 request body for /psi/initiate: the core InitiateRequest
+        plus a mandatory authorization assertion and scope digest
+        [hatm.v1.authz.PRESENT].
+      allOf:
+        - $ref: "hatm_psi_v1_openapi.yaml#/components/schemas/InitiateRequest"
+        - type: object
+          required: [authorization, scope_digest]
+          properties:
+            authorization:
+              $ref: "#/components/schemas/AuthorizationAssertion"
+            scope_digest:
+              $ref: "#/components/schemas/ScopeDigest"
+
+    AuthzInitiateResponse:
+      description: >
+        The authz-v1 response body for /psi/initiate: the core
+        InitiateResponse plus a mandatory authorization assertion and scope
+        digest [hatm.v1.authz.PRESENT].
+      allOf:
+        - $ref: "hatm_psi_v1_openapi.yaml#/components/schemas/InitiateResponse"
+        - type: object
+          required: [authorization, scope_digest]
+          properties:
+            authorization:
+              $ref: "#/components/schemas/AuthorizationAssertion"
+            scope_digest:
+              $ref: "#/components/schemas/ScopeDigest"
+
+    AuthzErrorCode:
+      type: string
+      enum:
+        - AUTHORIZATION_MISSING
+        - AUTHORIZATION_INVALID
+        - AUTHORIZATION_EXPIRED
+        - SCOPE_MISMATCH
+      description: >
+        Codes added by this profile; their HTTP status (403, 403, 403, 409),
+        retryability (no, no, yes, no) and position in the evaluation order
+        (stage 3 for the three 403s; stage 8, last, for SCOPE_MISMATCH) are
+        normative in the extension document.
+
+    AuthzErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, retryable]
+          properties:
+            code:
+              oneOf:
+                - $ref: "hatm_psi_v1_openapi.yaml#/components/schemas/ErrorEnvelope/properties/error/properties/code"
+                - $ref: "#/components/schemas/AuthzErrorCode"
+            message:
+              type: string
+              description: >
+                Human-readable; MUST NOT be parsed and MUST NOT restate the code
+                [hatm.v1.api.ERROR_ENVELOPE].
+            detail:
+              type: object
+              additionalProperties: true
+            retryable:
+              type: boolean
+              description: >
+                Restates the normative §7.6 column for convenience; the table
+                governs.
+
+    AuthzHealth:
+      allOf:
+        - $ref: "hatm_psi_v1_openapi.yaml#/components/schemas/Health"
+        - type: object
+          properties:
+            authorization:
+              $ref: "#/components/schemas/AuthorizationAssertion"
+              description: >
+                RECOMMENDED publication point for this operator's current
+                assertion [hatm.v1.authz.PUBLISH]; the response is unsigned
+                and the endpoint needs no trust because the assertion
+                authenticates itself against the annex authority roots.

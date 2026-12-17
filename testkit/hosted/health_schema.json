@@ -1,0 +1,120 @@
+{
+  "properties": {
+    "build_id": {
+      "type": "string"
+    },
+    "declaration_ready": {
+      "type": "boolean"
+    },
+    "params_digest": {
+      "description": "Digest of the seven shared parameter lines, specification \u00a73.2.1 [hatm.v1.encoding.PARAMS_DIGEST]. Published so a mismatch can be diagnosed without running an exchange [hatm.v1.api.HEALTH].\n",
+      "pattern": "^[0-9a-f]{16}$",
+      "type": "string"
+    },
+    "peers": {
+      "additionalProperties": {
+        "properties": {
+          "last_canary_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_canary_ok": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "last_canary_ok",
+          "last_canary_at"
+        ],
+        "type": "object"
+      },
+      "description": "Keyed by pair_id [hatm.v1.canary.HEALTH].",
+      "type": "object"
+    },
+    "pending_params_change": {
+      "description": "A scheduled parameter change [hatm.v1.meta.PARAM_CHANGE], or null when none is scheduled. One object rather than two nullable fields, so a half-scheduled change cannot be expressed. A receiver MUST NOT refuse an exchange on anything read here [hatm.v1.api.HEALTH]; these fields are for diagnosis.\n",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "effective_cycle": {
+              "description": "floor(unix_time / interval_s), where interval_s is the pair's Appendix B exchange interval (at least 300 s). A scheduling and deduplication index only: it appears in no hash of a declared element and in no key.\n",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "params_digest": {
+              "pattern": "^[0-9a-f]{16}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "params_digest",
+            "effective_cycle"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "server_time": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "ready",
+        "not_ready"
+      ],
+      "type": "string"
+    },
+    "supported_wire_versions": {
+      "description": "Every wire version this party accepts [hatm.v1.api.VERSION]. A pair's active version is recorded in the annex, not negotiated in band [hatm.v1.api.VERSION].\n",
+      "items": {
+        "description": "The wire version this message speaks. v1.0 is the only version defined, but the field is not pinned to a constant: specification \u00a77.1.1 provides per-pair version negotiation, and a successor must be expressible without reissuing this schema.\n",
+        "examples": [
+          "1.0"
+        ],
+        "pattern": "^[0-9]+\\.[0-9]+$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "vector_suite_passed": {
+      "description": "Identifier of the vector-suite version this build passes, or null if it has not run it (specification \u00a713).\n",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "wire_version": {
+      "description": "The wire version this message speaks. v1.0 is the only version defined, but the field is not pinned to a constant: specification \u00a77.1.1 provides per-pair version negotiation, and a successor must be expressible without reissuing this schema.\n",
+      "examples": [
+        "1.0"
+      ],
+      "pattern": "^[0-9]+\\.[0-9]+$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "wire_version",
+    "supported_wire_versions",
+    "server_time",
+    "declaration_ready",
+    "params_digest",
+    "pending_params_change",
+    "build_id",
+    "vector_suite_passed",
+    "peers"
+  ],
+  "type": "object"
+}

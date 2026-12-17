@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "operator-bridge-reference"
+dynamic = ["version"]
+description = "Reference implementation of the HATM Operator Bridge: discovery (HATM PSI v1.0) and its vector generators"
+requires-python = ">=3.12"
+
+# Deliberately disjoint from the archived v0.4.6 service's dependency set:
+# ristretto255 (rbcl) instead of Group 14 (gmpy2). See README.
+dependencies = [
+    "rbcl>=0.4",          # libsodium ristretto255 bindings — §2
+    "cryptography>=42",   # ECDSA P-256 for §8, and for the extension's assertions
+    "h3>=4",              # resolution-3 cells — §4; in this reference used only by the
+                          # vector generator and the extension's artifact loader
+]
+
+[project.optional-dependencies]
+# `ecdsa` is the vector generator's RFC 6979 deterministic signer only; the
+# reference signs and verifies with `cryptography` at runtime.
+dev = ["pytest>=8", "pyyaml>=6", "ecdsa>=0.19"]
+
+[tool.setuptools]
+# The package lives in reference/; the root also holds the tests and tooling.
+packages = ["psi_discovery"]
+package-dir = {"" = "reference"}
+
+[tool.setuptools.dynamic]
+version = {attr = "psi_discovery.__version__"}
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The suite tests the copy beside it, not whichever copy is installed.
+pythonpath = ["reference"]
